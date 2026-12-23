@@ -378,8 +378,6 @@ nav.tabs .pillwrap{width:min(52px,calc(100% - 6px));height:28px;border-radius:99
 nav.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
 nav.tabs button[aria-current="page"] .pillwrap{background:var(--accent-soft)}
-nav.tabs button[data-tab="baby"][aria-current="page"]{color:var(--clay)}
-nav.tabs button[data-tab="baby"][aria-current="page"] .pillwrap{background:var(--clay-soft)}
 
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:var(--scrim);z-index:20}
@@ -1288,16 +1286,6 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
     <button class="btn ghost block" id="addRow">הוספת שורה</button>
   </section>
 
-  <!-- BABY -->
-  <section class="tab" id="t-baby" hidden>
-    <div class="phead"><div class="col"><h1 class="ptitle">מתכוננים ביחד</h1><small class="psub" id="phBaby"></small></div></div>
-    <div id="bHero"></div>
-    <div id="bSugg"></div>
-    <div class="bchips" id="bChips" role="tablist" aria-label="לפי סטטוס"></div>
-    <section class="card bnext" id="bNext"></section>
-    <section class="card bbud" id="bBudget"></section>
-  </section>
-
   <!-- SCHEDULE -->
   <section class="tab" id="t-cal" hidden>
     <div class="phead"><div class="col"><h1 class="ptitle">השבוע שלנו</h1><small class="psub" id="phCal"></small></div></div>
@@ -1392,7 +1380,6 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
     <button data-tab="today" id="navToday" hidden><span class="pillwrap"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg></span>בית</button>
     <button data-tab="home" aria-current="page"><span class="pillwrap"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16.5" cy="13.5" r="1.2"/></svg></span>כסף</button>
     <button data-tab="cal"><span class="pillwrap"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg></span>לו"ז</button>
-    <button data-tab="baby"><span class="pillwrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M9.5 15.5c1.4 1.1 3.6 1.1 5 0M12 5.5c0-1.5 1-2.5 2.5-2.5"/></svg></span>תינוק</button>
     <button data-tab="sav"><span class="pillwrap"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></span>חיסכון</button>
 
   </div>
@@ -1437,7 +1424,7 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
 
 <script>/* ---------- אריק, the house assistant: what a sentence asks for (pure, no DOM, no network) ----------
    ARIK.intent(text) → {intent, rest}: one of
-     today · week_tasks · find_time · explain · budget_left · buy_check · baby_missing · remind · advance · remember · other
+     today · week_tasks · find_time · explain · budget_left · buy_check · remind · advance · remember · other
    ("other" goes to the CMD parser for actions, and what nobody understands goes to אריק בענן).
    ARIK.when(text, now) reads a reminder's time: "בערב", "מחר בבוקר", "בשעה 17:30", "בעוד שעתיים", "ביום חמישי ב-9"
    and returns {at (ms), label, text} with the time words taken out, or null when no time is said.
@@ -1448,7 +1435,6 @@ const ARIK = (() => {
   const strip = s => clean(String(s || '').replace(/^(היי|הי|אהלן|יו)\s+/, '').replace(/^אריק[,!:.]?\s*/, '').replace(/[,\s]*בבקשה[.!?]?\s*$/, '').replace(/^בבקשה\s+/, ''));
 
   const RULES = [
-    ['due_date', /(תאריך (ה)?לידה|הלידה (צפויה|משוערת|תהיה|היא))\D{0,20}\d{1,2}[./]\d{1,2}|\d{1,2}[./]\d{1,2}.{0,15}(תאריך (ה)?לידה|לידה משוער)/],
     ['remember', /^(תזכור|תזכרי|תרשום לך|שים לב)\s+(ש|את|כי)/],
     ['remind', /^(תזכיר|תזכירי|להזכיר|הזכר|תעשה לי תזכורת|תזכורת)/],
     ['move_event', /^(תעביר|להעביר|תזיז|להזיז|תדחה|לדחות)\s+/],
@@ -1456,8 +1442,6 @@ const ARIK = (() => {
     ['price', /^(כמה עולה|כמה עולים|מה המחיר של|תבדוק (לי )?(את ה)?מחיר|תחפש (לי )?מחיר|תבדוק כמה עולה)/],
     ['month_report', /((דוח|סיכום|דו"ח) (ה)?(חודש|חודשי)|איך היה (ה)?חודש|מה היה החודש)/],
     ['goals', /(יעד|יעדים|כרית (ה)?ביטחון|הון עצמי|מתי נגיע|כמה חסר ל(כרית|יעד|הון))/],
-    ['bag', /(תיק (ל)?לידה|תיק לבית (ה)?חולים|מה (לשים|להכניס) בתיק)/],
-    ['birth_plan', /((לוח|תוכנית) (ה)?זמנים|מה (צריך )?לסגור עד|מה לעשות עד|כמה זמן נשאר).{0,25}(לידה)/],
     ['birthdays', /(ימי (ה)?הולדת|יום (ה)?הולדת|יומולדת|למי יש|מתנות? (ל|קרוב))/],
     ['appointments', /^(מתי|מה|אילו|יש|איזה)\s.{0,20}(תור|תורים|בדיקה|בדיקות|ביקור|ביקורים|רופא)/],
     ['receipt', /(קבלה|חשבונית)/],
@@ -1468,7 +1452,6 @@ const ARIK = (() => {
     ['explain', /(מה (ה)?משמעות|מה זה אומר|תסביר( לי)?|להסביר|מה (ה)?נתונים (האלה )?אומרים)/],
     ['budget_left', /((כמה|מה) (עוד )?(נשאר|נותר)|כמה (עוד )?(אפשר|מותר) להוציא|כמה כסף (נשאר|יש)|איפה אנחנו (עם|ב)(ה)?תקציב)/],
     ['buy_check', /(משתלמ|כדאי (לנו )?לקנות|(תבדוק|לבדוק|בדוק)( אם)? (ה)?(קנייה|רכישה)|אפשר להרשות)/],
-    ['baby_missing', /(מה|כמה).{0,12}(חסר|נשאר|צריך).{0,25}(לידה|תינוק|תינוקת|לבת|הכנות)/],
     ['advance', /(מה (אתה )?(מציע|ממליץ)|מה כדאי (לקדם|לעשות)|על מה (כדאי )?לעבוד|מה הדבר הבא|מה לקדם)/],
   ];
   function intent(text) {
@@ -1784,7 +1767,7 @@ const CMD = (() => {
         return out;
       }
       // not a baby item: an expense when there is an amount
-      if (amt === null) { out.kind = 'unknown'; out.note = 'לא מצאתי ברשימת התינוק את מה שנקנה, ואין סכום לרישום.'; return out; }
+      if (amt === null) { out.kind = 'unknown'; out.note = 'חסר סכום לרישום ההוצאה.'; return out; }
       out.kind = 'expense';
       out.actions.push({ type: 'expense', name: what(t) || clean(t.replace(/^(קנינו|קניתי)\s+/, '').replace(FILLER, ' ')), amount: amt, row: rowOf(t) });
       return out;
@@ -2261,8 +2244,6 @@ const VAR_ROW='הוצאות משתנות';
 // Display names only; the stored name stays as written in the sheet so the sheet comparison keeps matching
 const DISPLAY_NAMES={};
 const label=n=>DISPLAY_NAMES[n]||n;
-const STATUSES=[{k:'לקנות',c:'st-buy',m:'●'},{k:'נקנה',c:'st-done',m:'✓'},{k:'לקבל',c:'st-gift',m:'◆'},{k:'לבדוק',c:'st-check',m:'?'},{k:'לא חובה',c:'st-opt',m:'○'}];
-const BABY_CATS=['','שינה וריהוט','עגלה ורכב','האכלה','הנקה','טיפול והחתלה','בגדים וטקסטיל','כביסה ומתכלים','משחק והתפתחות'];
 
 /* day / night: automatic follows the phone; a choice is kept on this phone only (hb_theme) */
 const THEME_HE={auto:'אוטומטי',light:'יום',dark:'לילה'};
@@ -2350,7 +2331,6 @@ const RI={
   dot:'<circle cx="12" cy="12" r="3.2"/>'
 };
 const RI_WORDS=[['אשראי','card'],['גוגל','cloud'],['טלפון','phone'],['נטפליקס','tv'],['צאט','sparkle'],['קלוד','sparkle'],['ביטוח','shield'],['רייזאפ','chart'],['ספוטיפיי','music'],['אינטרנט','wifi'],['שכירות','home'],['כללית','heart'],['ארנונה','building'],['ועד','building'],['חשמל','zap'],['מים','drop'],['גז','flame'],['ריכוז','layers'],['גמל','piggy'],['חירום','buoy'],['לידה','baby'],['מעון','baby'],['השקעות','trend'],['גדולות','box'],['קניות','cart'],['אוכל','food'],['משתנות','receipt'],['רכב','car'],['דלק','car'],['פנגו','parking'],['מוביט','parking'],['תאילנד','plane'],['מזומן','cash']];
-const BABY_ICON={'שינה וריהוט':'bed','עגלה ורכב':'car','האכלה':'bottle','הנקה':'heart','טיפול והחתלה':'drop','בגדים וטקסטיל':'shirt','כביסה ומתכלים':'box','משחק והתפתחות':'sparkle'};
 const riKey=n=>RI[n]?n:(RI_WORDS.find(([w])=>String(n||'').includes(w))||[0,'dot'])[1];
 const riSvg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${RI[riKey(n)]}</svg>`;
 const GROUP_TINT={'קבועות':'--t-house','חסכונות':'--t-piggy','משתנות':'--t-bag'};
@@ -2396,11 +2376,11 @@ function navInd(){
   const p=nav.querySelector('[aria-current="page"] .pillwrap');ind.style.opacity=p?'1':'0';if(!p)return;
   const r=p.getBoundingClientRect(),n=nav.getBoundingClientRect();
   const first=!ind.dataset.placed;if(first)ind.style.transition='none';
-  ind.style.width=r.width+'px';ind.style.transform=`translate(${r.left-n.left}px,${r.top-n.top}px)`;ind.classList.toggle('clay',S.tab==='baby');
+  ind.style.width=r.width+'px';ind.style.transform=`translate(${r.left-n.left}px,${r.top-n.top}px)`;
   if(first){void ind.offsetWidth;ind.style.transition='';ind.dataset.placed='1'}
 }
 addEventListener('resize',navInd);
-const NO_MONTH=['today','baby','shop','sav','cal'];
+const NO_MONTH=['today','shop','sav','cal'];
 // screens without their own button in the bar: the bar shows the one they belong to
 const NAV_OF={shop:'home'};
 const FAB_PLUS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -2425,7 +2405,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(navInd);
    Writes PUT the whole file with its sha; on a conflict the file is re-read and the change re-applied. */
 const REPO='demoza931-pixel/habayit-data',BRANCH='main',API='https://api.github.com';
 // tasks and prefs (feedback on suggestions) are new and live in the app's data only; a missing file reads as empty
-const COLS=['months','variable','baby','grocery','purchases','holdings','info','synclog','calendar','calreq','tasks','prefs','deposits','savhist','pricecheck','arik','reminders','bus','board','insights','creditmatch','credit','market'];
+const COLS=['months','variable','grocery','purchases','holdings','info','synclog','calendar','calreq','tasks','prefs','deposits','savhist','pricecheck','arik','reminders','bus','board','insights','creditmatch','credit','market'];
 const G={token:null,login:null,files:{},head:null,headEtag:null,timer:null};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
@@ -2840,7 +2820,7 @@ const monthVar=(k,row)=>S.variable.filter(v=>v.month===k&&(v.row||VAR_ROW)===row
 // @rules:end
 
 /* ---------- render ---------- */
-function renderAll(){themeRow();$('mLabel').textContent=monthLabel(S.month);renderHome();renderBaby();renderShop();renderSav();renderIns();renderCal();renderToday();renderHeads();fillAvatars();runCounters();navInd();chrome()}
+function renderAll(){themeRow();$('mLabel').textContent=monthLabel(S.month);renderHome();renderShop();renderSav();renderIns();renderCal();renderToday();renderHeads();fillAvatars();runCounters();navInd();chrome()}
 const listNames=()=>[VAR_ROW,'קניות/פארם',foodRow()];
 /* a savings row deposited by hand (השקעות, פיקדון-לידה, הוצאות גדולות): a small ✓ marks this month's deposit as made.
    The account it goes to is the holding whose mirror.row names the row (the savings document); the amount is the row's. */
@@ -2987,73 +2967,6 @@ function listBody(rn,i){
   return `<div class="vlist" data-vlist="${esc(rn)}">${note}${edit}${add}${search}${body}</div>`;
 }
 // what is left comes first; the rest folds into one line each
-const B_SEC=[{k:'לקנות',key:'buy',t:'לקנות',open:true},{k:'לקבל',key:'gift',t:'מחכים למתנה'},{k:'לבדוק',key:'check',t:'לבדוק'},{k:'נקנה',key:'done',t:'נקנו'},{k:'לא חובה',key:'opt',t:'לא חובה'}];
-function babyStats(){
-  const by=k=>S.baby.filter(b=>b.status===k),bought=by('נקנה'),buy=by('לקנות'),total=S.baby.length;
-  const fp=S.fp,fpSum=fp?(fp.items||[]).reduce((t,i)=>t+(Number(i.amount)||0),0):0;
-  return {by,bought,buy,total,bp:total?Math.round(bought.length/total*100):0,fp,fpSum,buySum:buy.reduce((t,b)=>t+(Number(b.price)||0),0),noPrice:buy.filter(b=>!has(b.price)).length};
-}
-// what comes first: the big things for sleep and the stroller, then feeding, care, clothes; with a price before without
-const B_RANK={'שינה וריהוט':1,'עגלה ורכב':1,'האכלה':2,'הנקה':2,'טיפול והחתלה':3,'בגדים וטקסטיל':4,'כביסה ומתכלים':5,'משחק והתפתחות':6};
-const bRank=b=>(B_RANK[b.category]||5)*10+(has(b.price)?0:1);
-const B_CHIP=[{k:'לקנות',t:'לקנות',ic:'cart'},{k:'לבדוק',t:'לבדוק',ic:'search'},{k:'לקבל',t:'מחכים למתנה',ic:'gift'},{k:'נקנה',t:'נקנו',quiet:true},{k:'לא חובה',t:'לא חובה',quiet:true}];
-const B_IC={cart:'<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M4 13h16M12 9v11M12 9c-2-3-6-3-6-.5S10 9 12 9zm0 0c2-3 6-3 6-.5S14 9 12 9z"/>'};
-const B_EMO={'שינה וריהוט':'🛏️','עגלה ורכב':'🚼','האכלה':'🍼','הנקה':'🤱','טיפול והחתלה':'🧷','בגדים וטקסטיל':'👕','כביסה ומתכלים':'🧺','משחק והתפתחות':'🧸'};
-const bTask=b=>S.tasks.find(t=>t.linkedEntity==='baby/'+b.id&&t.status!=='done'&&t.status!=='cancelled');
-function renderBaby(){
-  seed('baby');
-  const st=babyStats(),{by,bought,buy,total,bp,fp,fpSum}=st;
-  // the progress card
-  $('bHero').innerHTML=total?`<button class="bare card bhero" id="bHeroBtn" aria-label="נקנו ${bought.length} מתוך ${total}. פרטים על הקופה והמתנות">
-    <span class="ringwrap"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg" cx="18" cy="18" r="15.9" style="--to:${100-bp}"/></svg><span class="rv num"><b>${bp}%</b></span></span>
-    <span class="col"><b>ההכנות שלכם</b><small class="num">${bought.length} מתוך ${total} פריטים סומנו כנקנו</small></span>
-    <img class="ill bcrib" src="img/crib.png" alt="" aria-hidden="true"></button>`:'';
-  if(!total){['bSugg','bChips','bBudget'].forEach(id=>$(id).innerHTML='');$('bNext').innerHTML='<div class="emptyline" style="border-top:0">הרשימה ריקה. הוסיפו את הפריט הראשון.</div><button class="bare badd" data-badd>+ פריט</button>';return}
-  // one suggestion about the baby list
-  const sg=suggestions(12).find(c=>c.domain==='baby');
-  $('bSugg').innerHTML=sgFold('baby',sg?[sg]:[]);
-  // counts per status, a tap shows that status below
-  if(!S.bFilter)S.bFilter='לקנות';
-  $('bChips').innerHTML=B_CHIP.map(c=>{const n=by(c.k).length;return `<button class="bare bchip${c.quiet?' quiet':''} ${c.k==='לקנות'?'g':c.k==='לבדוק'?'y':c.k==='לקבל'?'p':''}" role="tab" data-bfilter="${c.k}" aria-selected="${S.bFilter===c.k}">${c.ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${B_IC[c.ic]}</svg>`:''}<span>${c.t}</span><b class="num">${n}</b></button>`}).join('');
-  // the list: what comes next, by priority
-  const list=by(S.bFilter).sort((a,b)=>bRank(a)-bRank(b)||(a.order||0)-(b.order||0));
-  const title={'לקנות':'הבאים בתור','לבדוק':'לבדוק ולהחליט','לקבל':'מחכים למתנה','נקנה':'נקנו','לא חובה':'לא חובה'}[S.bFilter];
-  const row=b=>{const done=b.status==='נקנה',tk=bTask(b);
-    return `<div class="brow${done?' done':''}${newCls('baby',b.id)}"><span class="bem" aria-hidden="true">${B_EMO[b.category]||'🎀'}</span>
-      <button class="bare bmain" data-edit-baby="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc([b.note,b.category].filter(Boolean)[0]||'')}${has(b.price)?`${b.note||b.category?' · ':''}<span class="num">${ils(b.price)}</span>`:''}${b.status==='לקבל'?` · ${b.giver?'מביא/ה: '+esc(b.giver):'עוד לא ידוע מי מביא'}`:''}${(()=>{const p=!done&&S.pricecheck.find(x=>x.id===b.id);return p&&p.count&&!p.loose&&p.median?` · <span class="num">בזאפ סביב ${ils(Math.round(p.median))}</span>`:''})()}</small></button>
-      ${!done&&(b.status==='לקנות'||b.status==='לבדוק')?(tk?`<span class="bpill quiet">במשימות</span>`:`<button class="bare bpill" data-btask="${esc(b.id)}">למשימה</button>`):''}
-      <button class="bare bck" data-bbuy="${esc(b.id)}" aria-pressed="${done}" aria-label="${done?'ביטול סימון נקנה':'סימון נקנה'}: ${esc(b.name)}">${I.check}</button></div>`};
-  $('bNext').innerHTML=`<div class="dv-hd"><span class="dvic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="col"><b>${title}</b><small class="muted num">${list.length} פריטים</small></span></div>`+
-    (list.length?list.map(row).join(''):`<div class="emptyline" style="border-top:0">${S.bFilter==='לקנות'?'כל מה שצריך לקנות נקנה.':'אין פריטים כאן.'}</div>`)+
-    `<button class="bare badd" data-badd>+ פריט</button>`;
-  // the preparation budget: what is left in the fund against the planned buys (only prices that were entered)
-  const left=fp?Math.round((fp.budget-fpSum)*100)/100:null,planned=Math.round(st.buySum*100)/100;
-  $('bBudget').innerHTML=`<div class="dv-hd"><span class="dvic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-7"/></svg></span><span class="col"><b>תקציב ההכנות</b></span></div>
-    <div class="bbrow"><div class="bbst g"><small>נותרו בקופה</small><b class="num">${left===null?'—':ils(left)}</b></div><div class="bbst p"><small>קניות מתוכננות</small><b class="num">${ils(planned)}</b></div><img class="ill bpig" src="img/piggy.png" alt="" aria-hidden="true"></div>
-    <small class="muted bbnote num">${left===null?'אין נתוני קופה, אי אפשר להשוות':left>=planned?`אחרי הקניות יישארו ${ils(Math.round((left-planned)*100)/100)}`:`חסרים ${ils(Math.round((planned-left)*100)/100)} לקניות המתוכננות`}${st.noPrice?` · ${st.noPrice} פריטים בלי מחיר לא נספרו`:''}</small>`;
-}
-// "נעשה סדר": each item marked לבדוק gets a decision in one tap
-function babyReviewSheet(){
-  const draw=()=>{const items=S.baby.filter(b=>b.status==='לבדוק');
-    $('sheetBody').querySelector('.brev').innerHTML=items.length?items.map(b=>`<div class="brevrow"><b>${esc(b.name)}</b>${b.note?`<small>${esc(b.note)}</small>`:''}<div class="chips">${[['לקנות','לקנות'],['לקבל','מחכים למתנה'],['נקנה','כבר נקנה'],['לא חובה','לא צריך']].map(([k,t])=>`<button type="button" class="chip" data-brev="${esc(b.id)}" data-st="${k}">${t}</button>`).join('')}</div></div>`).join('')
-      :'<div class="emptyline" style="border-top:0">הכול מסודר. אין יותר פריטים לבדיקה.</div>'};
-  openSheet('נעשה סדר','<div class="small muted">מה עושים עם כל פריט שסימנתם לבדיקה?</div><div class="brev"></div>');
-  draw();
-  $('sheetBody').querySelector('.brev').onclick=async e=>{const b=e.target.closest('[data-brev]');if(!b)return;b.closest('.brevrow').classList.add('leaving');
-    await store.update('baby',b.dataset.brev,{status:b.dataset.st});draw()};
-}
-// the details that used to sit on top: the first-purchase money and the counts
-function babyInfoSheet(){
-  const st=babyStats(),{fp,fpSum}=st;
-  openSheet('הקנייה הראשונה והמתנות',`<div class="binfo num">
-    <div class="row"><span class="muted">נקנו</span><b>${st.bought.length} מתוך ${st.total} (${st.bp}%)</b></div>
-    <div class="row"><span class="muted">לקנות, עם מחיר</span><b>${ils(st.buySum)}</b></div>
-    ${st.noPrice?`<div class="row"><span class="muted">לקנות, בלי מחיר</span><b>${st.noPrice} פריטים</b></div>`:''}
-    <div class="row"><span class="muted">מחכים למתנה</span><b>${st.by('לקבל').length}</b></div></div>
-    ${fp?`<h3 class="sec" style="margin:0">כסף שנלקח לקנייה ראשונה</h3><div class="binfo num"><div class="row"><span class="muted">נשאר</span><b>${ils(fp.budget-fpSum)} מתוך ${ils(fp.budget)}</b></div>
-      ${(fp.items||[]).map(i=>`<div class="row"><span>${esc(i.name)}</span><span class="${has(i.amount)?'':'muted'}">${has(i.amount)?ils(i.amount):'בלי סכום'}</span></div>`).join('')}</div>
-      <p class="small muted">מה שלא ינוצל יחזור לטבלת החסכונות של 2027.</p>`:''}`);
-}
 // Grocery order: a shared `order` number per item (falls back to createdAt), so both phones see the same order
 const gKey=i=>has(i.order)?Number(i.order):(i.createdAt||0);
 const openGrocery=()=>S.grocery.filter(i=>!i.done).sort((a,b)=>gKey(a)-gKey(b));
@@ -3914,9 +3827,6 @@ function insightCards(){
   const yr=k.slice(0,4),ks=Object.keys(S.months).filter(x=>x.startsWith(yr)&&calc(x).income!==null).sort();
   if(ks.length>=2){const fl=ks.map(x=>calc(x).flow),neg=ks.filter((x,i)=>fl[i]<0),sum=fl.reduce((a,b)=>a+b,0);
     out.push([neg.length?'mid':'ok',(neg.length?'● ':'✓ ')+yr,`${ks.length} חודשים עם הכנסה ב־${yr}`,`ביחד ${sum>=0?'עודף':'גירעון'} של ${ils(Math.abs(sum))}. ${neg.length?`במינוס: ${neg.map(monthLabel).join(', ')}.`:'כולם בפלוס.'}`])}
-  const buy=S.baby.filter(b=>b.status==='לקנות');
-  if(buy.length){const priced=buy.filter(b=>has(b.price));
-    out.push(['mid','● רשימת התינוק',`${buy.length} פריטים עוד לקנות`,`${priced.length?`${ils(priced.reduce((t,b)=>t+Number(b.price),0))} בפריטים עם מחיר`:''}${buy.length>priced.length?`${priced.length?', ו־':''}${buy.length-priced.length} בלי מחיר`:''}. נקנו ${S.baby.filter(b=>b.status==='נקנה').length} מתוך ${S.baby.length}.`])}
   $('iCards').innerHTML=out.map(([cls,tag,h,p])=>`<article class="ins ${cls}"><div class="body"><span class="tag">${esc(tag)}</span><h3>${esc(h)}</h3><p class="num">${esc(p)}</p></div></article>`).join('')||'<div class="small muted">אין עדיין מספיק נתונים לתובנות.</div>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#iChart .bar');const tip=$('iTip');if(!tip)return;
@@ -3995,37 +3905,8 @@ function incomeSheet(){
   $('isSave').onclick=async()=>{const inc=parseAmt($('isAmt').value),was=c.flow;closeSheet();await store.setMonth(S.month,{...c.m,income:inc});
     const n=calc(S.month);if(n&&n.flow>0&&!(was>0))cheer(`החודש בפלוס: ${fmt(n.flow)} ₪`)};
 }
-function babySheet(b){
-  if(b)S.focus={kind:'baby',id:b.id,title:b.name,at:Date.now()};
-  const isNew=!b;b=b||{name:'',category:'',status:'לקנות',price:null,note:'',min:null,max:null};
-  openSheet(isNew?'פריט חדש':esc(b.name),`
-  <div class="field"><label class="lbl" for="sbName">פריט</label><input class="in" id="sbName" value="${esc(b.name)}"></div>
-  <div class="field"><span class="lbl">סטטוס</span><div class="chips" id="sbStatus" role="radiogroup" aria-label="סטטוס">${STATUSES.map(s=>`<button type="button" class="chip" role="radio" data-st="${esc(s.k)}" aria-checked="${s.k===b.status}">${I.check}${esc(s.k)}</button>`).join('')}</div></div>
-  <div class="field"><label class="lbl" for="sbPrice">מחיר (ריק = אין מחיר)</label><div class="amountbox"><input class="num" id="sbPrice" inputmode="decimal" value="${has(b.price)?b.price:''}"><span>₪</span></div></div>
-  <div class="field"><label class="lbl" for="sbCat">קטגוריה</label><select class="in" id="sbCat">${BABY_CATS.map(c=>`<option value="${esc(c)}" ${c===(b.category||'')?'selected':''}>${c?esc(c):'בלי קטגוריה'}</option>`).join('')}</select></div>
-  <div class="field"><label class="lbl" for="sbNote">הערה</label><input class="in" id="sbNote" value="${esc(b.note)}"></div>
-  <div class="field"><label class="lbl" for="sbGiver">מי מביא (כשזו מתנה)</label><input class="in" id="sbGiver" value="${esc(b.giver||'')}" placeholder="למשל סבתא" autocomplete="off"></div>
-  ${(()=>{const p=!isNew&&S.pricecheck.find(x=>x.id===b.id);if(!p||!p.count)return isNew?'':'<div class="small muted">מחירים מזאפ יופיעו כאן אחרי הבדיקה היומית (לפריטים במצב "לקנות" או "לבדוק").</div>';
-    return `<div class="pcbox"><div class="pchd"><b>מחירים בזאפ</b><small class="muted">${new Date(p.at).toLocaleDateString('he-IL')} · ${p.count} תוצאות</small></div>
-      ${p.loose?'<small class="muted">התוצאות לא נראות בדיוק כמו הפריט. כדאי לבדוק בעצמכם.</small>':`<span class="num">רוב המחירים בין <b>${ils(p.low)}</b> ל־<b>${ils(p.high||p.median)}</b>, באמצע ${ils(p.median)}</span>`}
-      ${(p.offers||[]).map(o=>`<a class="pcoff" href="${esc(o.url)}" target="_blank" rel="noopener nofollow"><span class="col"><b>${esc(o.title)}</b><small>${esc(o.store||'זאפ')}</small></span><span class="num">${ils(o.price)}</span></a>`).join('')}
-      <a class="link small" href="${esc(p.searchUrl)}" target="_blank" rel="noopener nofollow">לכל התוצאות בזאפ</a></div>`})()}
-  ${isNew?'':`<div class="field"><label class="lbl" for="sbAlert">התראה כשהמחיר יורד מתחת ל־ (לא חובה)</label><div class="amountbox"><input class="num" id="sbAlert" inputmode="decimal" value="${has(b.alertBelow)?b.alertBelow:''}"><span>₪</span></div></div>`}
-  ${has(b.min)||has(b.max)?`<div class="small muted num">מחיר מינימום ${has(b.min)?ils(b.min):'—'} · מחיר מקסימום ${has(b.max)?ils(b.max):'—'}</div>`:''}
-  <div class="actions"><button class="btn" id="sbSave">שמירה</button><button class="btn ghost" id="sbCancel">ביטול</button></div>
-  ${isNew?'':'<button class="bare danger-link" id="sbDel">מחיקת פריט</button>'}`);
-  let status=b.status;
-  $('sbStatus').onclick=e=>{const t=e.target.closest('[data-st]');if(!t)return;status=t.dataset.st;[...$('sbStatus').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.st===status))};
-  $('sbCancel').onclick=closeSheet;
-  $('sbSave').onclick=()=>{const name=$('sbName').value.trim();if(!name){$('sbName').focus();return}
-    const data={name,status,price:parseAmt($('sbPrice').value),category:$('sbCat').value,note:$('sbNote').value.trim(),giver:$('sbGiver').value.trim()||null};if($('sbAlert'))data.alertBelow=parseAmt($('sbAlert').value);
-    closeSheet();isNew?store.add('baby',{...data,min:null,max:null,order:S.baby.length+1,createdAt:Date.now()}):store.update('baby',b.id,data);
-    if(status==='נקנה'&&b.status!=='נקנה'){const left=S.baby.filter(x=>x.status!=='נקנה'&&x.id!==b.id).length;cheer(left?`נקנה! עוד ${left} פריטים ברשימה`:'כל הרשימה נקנתה!')}};
-  if(!isNew){const d=$('sbDel');d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='ללחוץ שוב למחיקה';return}closeSheet();store.del('baby',b.id)}}
-}
-
 /* ---------- events ---------- */
-const TABS=['today','home','cal','baby','shop','sav','ins'];
+const TABS=['today','home','cal','shop','sav','ins'];
 function showTab(t,dx){
   S.tab=t;
   const navT=NAV_OF[t]||t;document.querySelectorAll('nav.tabs [data-tab]').forEach(x=>x.dataset.tab===navT?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -4071,7 +3952,6 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-del-var]');
   if(d){const id=d.dataset.delVar;if(S.armVar!==id){S.armVar=id;renderExp();fillAvatars();return}S.armVar=null;store.del('variable',id);return}
   if(S.armVar&&!e.target.closest('.vlist')){S.armVar=null;renderExp();fillAvatars()}
-  const eb=e.target.closest('[data-edit-baby]');if(eb){babySheet(S.baby.find(b=>b.id===eb.dataset.editBaby));return}
   const se=e.target.closest('[data-saledit]');if(se){salarySheet(se.dataset.saledit);return}
   const ge=e.target.closest('[data-gedit]');if(ge){gItemSheet(S.grocery.find(g=>g.id===ge.dataset.gedit));return}
   const pe=e.target.closest('[data-pedit]');if(pe){purchaseSheet(S.purchases.find(x=>x.id===pe.dataset.pedit));return}
@@ -4084,22 +3964,6 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-toggle]');if(t){const it=S.grocery.find(g=>g.id===t.dataset.toggle);buzz(8);if(it)store.update('grocery',it.id,{done:!it.done});return}
 });
 $('addRow').onclick=()=>{if(!calc(S.month)){store.setMonth(S.month,{income:null,rows:[]}).then(()=>rowSheet(null));return}rowSheet(null)};
-document.addEventListener('click',e=>{
-  if(e.target.closest('#bHeroBtn')){babyInfoSheet();return}
-  const bf=e.target.closest('[data-bfilter]');if(bf){S.bFilter=bf.dataset.bfilter;renderBaby();popIn($('bNext').querySelectorAll('.brow'));return}
-  if(e.target.closest('[data-badd]')){babySheet(null);return}
-  const btk=e.target.closest('[data-btask]');if(btk){const b=S.baby.find(x=>x.id===btk.dataset.btask);if(!b)return;
-    const data={title:(b.status==='לבדוק'?'לבדוק: ':'לקנות: ')+b.name,owner:'shared',status:'new',priority:2,estimatedMinutes:null,dueDate:null,waitingReason:null,linkedEntity:'baby/'+b.id,snoozedUntil:null,completedAt:null,createdAt:Date.now(),progressAt:Date.now()};if(S.uid)data.by=S.uid;
-    store.add('tasks',data).then(ok=>{if(ok)toast('נוספה משימה משותפת')});return}
-  const bs=e.target.closest('[data-bsec]');if(bs){const k=bs.dataset.bsec,sc=B_SEC.find(x=>x.key===k);S.bOpen[k]=!(S.bOpen[k]??!!sc.open);renderBaby();
-    if(S.bOpen[k])popIn(bs.parentNode.querySelectorAll('.bitem'));return}
-  const bb=e.target.closest('[data-bbuy]');if(bb){const b=S.baby.find(x=>x.id===bb.dataset.bbuy);if(!b)return;
-    if(b.status==='נקנה'){store.update('baby',b.id,{status:'לקנות'});toast(`"${b.name}" חזר לרשימת הקניות`);return}
-    store.update('baby',b.id,{status:'נקנה'});
-    // the shared task made from this item is done now that the item is bought
-    S.tasks.filter(t=>t.linkedEntity==='baby/'+b.id&&t.status!=='done'&&t.status!=='cancelled').forEach(t=>store.update('tasks',t.id,{status:'done',completedAt:Date.now(),progressAt:Date.now()}));const r=bb.getBoundingClientRect(),left=S.baby.filter(x=>x.status==='לקנות'&&x.id!==b.id).length;
-    cheer(left?`נקנה! עוד ${left} לקנות`:'כל מה שצריך לקנות נקנה!',r.left+r.width/2,r.top+r.height/2)}
-});
 $('svAdd').onclick=()=>holdingSheet(null);
 function parseQty(t){let m=t.match(/^(\d{1,3})\s+(.+)$/);if(m)return [m[2].trim(),Number(m[1])];m=t.match(/^(.+?)\s*[x×*]\s*(\d{1,3})$/i);if(m)return [m[1].trim(),Number(m[2])];return [t,1]}
 /* ---------- the shopping list: one smart line, history, sections, shopping mode ---------- */
@@ -4182,7 +4046,6 @@ const QUICK=[
   {id:'exp',name:'הוצאה',detail:'לאחת מרשימות הפירוט של החודש',meta:'4 רשימות',group:'מהיר',icon:'receipt',
    children:listRows().map(r=>({id:'exp:'+r,name:r===VAR_ROW?'הוצאות משתנות':r,detail:r===CASH?'לא נספר בסה"כ, כבר ירד מהמשכורות':`פירוט לשורה "${r}"`,icon:r}))},
   {id:'shop',name:'פריט לסופר',detail:'מקבל מחיר מרמי לוי תוך דקות',group:'מהיר',icon:'קניות'},
-  {id:'baby',name:'פריט לרשימת התינוק',detail:'עם סטטוס, מחיר והערה',group:'עוד',icon:'לידה'},
   {id:'row',name:'שורה בטבלת החודש',detail:'הוצאה קבועה, חיסכון או הוצאה חודשית',group:'עוד',icon:'ריכוז'},
   {id:'hold',name:'החזקה בחיסכון',detail:'נייר ערך, קרן או יתרה ידנית',group:'עוד',icon:'השקעות'}
 ];
@@ -4193,7 +4056,6 @@ function quickRun(id){
   if(id.startsWith('exp:')){const r=id.slice(4);goTab('home');S.openGroups['משתנות']=true;S.rowOpen[r]=true;renderHome();fillAvatars();
     setTimeout(()=>{const f=document.querySelector(`[data-vadd="${CSS.escape(r)}"]`);if(f){f.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});f.a.focus()}},80);return}
   if(id==='shop'){goTab('shop');setTimeout(()=>$('gName').focus(),60);return}
-  if(id==='baby'){goTab('baby');babySheet(null);return}
   if(id==='row'){goTab('home');$('addRow').click();return}
   if(id==='hold'){goTab('sav');holdingSheet(null)}
 }
@@ -4207,7 +4069,7 @@ function renderQuick(dir){
 }
 function openQuick(){Q.open=true;Q.path=[];$('qmenu').hidden=false;$('fab').setAttribute('aria-expanded','true');renderQuick()}
 function closeQuick(){if(!Q.open)return;Q.open=false;$('qmenu').hidden=true;$('fab').setAttribute('aria-expanded','false')}
-$('fab').onclick=e=>{e.stopPropagation();if(S.tab==='home'&&!Q.open){showTab('shop');return}if(S.tab==='cal'&&!Q.open){openCalAdd();return}if(S.tab==='baby'&&!Q.open){babySheet(null);return}Q.open?closeQuick():openQuick()};
+$('fab').onclick=e=>{e.stopPropagation();if(S.tab==='home'&&!Q.open){showTab('shop');return}if(S.tab==='cal'&&!Q.open){openCalAdd();return}Q.open?closeQuick():openQuick()};
 $('qmenu').onclick=e=>{e.stopPropagation();
   if(e.target.closest('#qBack')){Q.path.pop();renderQuick('back');return}
   const b=e.target.closest('[data-q]');if(!b)return;
@@ -4231,7 +4093,7 @@ function flash(el){
 }
 function goTo(ref){
   const [col,id]=String(ref||'').split('/');
-  const tab={grocery:'shop',purchases:'shop',variable:'home',baby:'baby',months:'home',holdings:'sav',deposits:'sav',calreq:'cal',calendar:'cal',today:'today',tasks:'today',arik:'today',agents:'today',ins:'ins',insights:'ins'}[col];if(!tab)return;
+  const tab={grocery:'shop',purchases:'shop',variable:'home',months:'home',holdings:'sav',deposits:'sav',calreq:'cal',calendar:'cal',today:'today',tasks:'today',arik:'today',agents:'today',ins:'ins',insights:'ins'}[col];if(!tab)return;
   if(tab==='today'){if(!$('sheet').hidden)closeSheet();goTab('today');if(col==='arik')setTimeout(()=>arikOpen(),300);if(col==='agents')setTimeout(agentsSheet,300);return}
   if(tab==='cal'){if(!$('sheet').hidden)closeSheet();goTab('cal');return}
   if(!$('sheet').hidden)closeSheet();
@@ -4242,7 +4104,6 @@ function goTo(ref){
   if(!item){if(id)toast('הפריט כבר לא ברשימה');return}
   if(col==='variable'){if(item.month)S.month=item.month;const rn=item.row||VAR_ROW;S.openGroups['משתנות']=true;S.rowOpen[rn]=true;(S.vqs||(S.vqs={}))[rn]='';S.vOpen[rn+'|'+groupByDate([item])[0][0]]=true;renderAll();
     later(()=>{const el=sel('data-vid',id);if(el){el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});flash(el)}});return}
-  if(col==='baby'){S.bFilter=item.status||'לקנות';renderBaby();later(()=>{const el=sel('data-edit-baby',id);if(el){el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});flash(el.parentNode)}});return}
   if(col==='grocery'){later(()=>flash(sel('data-gid',id)));return}
   if(col==='purchases'){S.openPurchase[id]=true;renderPast();later(()=>flash(sel('data-purchase',id)));return}
   if(col==='holdings'){S.openAcc[item.account||'ללא חשבון']=true;renderSav();later(()=>flash(sel('data-hold',id)))}
@@ -4573,16 +4434,6 @@ function agentSignals(now){
     patternsDue:((S.calendar&&S.calendar.patterns)||[]).filter(p=>new Date(p.next+'T00:00')<=soon&&!evs.some(e=>e.s>=t0&&nt(e.title)===nt(p.title))),
     busyDays:S.calendar?days.map(d=>({day:dkey(d),count:onDay(evs,d).filter(e=>!e.allDay).length})):[],
     grocery:{open:openGrocery().length,compare:S.pricecheck.find(x=>x.id==='grocery-compare')||null},
-    baby:(()=>{const g={};S.baby.forEach(b=>{const n=String(b.name||'').trim();(g[n]=g[n]||[]).push(b)});
-      const st=babyStats();
-      return {toBuy:S.baby.filter(b=>b.status==='לקנות').sort((a,b)=>bRank(a)-bRank(b)||(a.order||0)-(b.order||0)).map(b=>({id:b.id,name:b.name,price:b.price})),
-        check:S.baby.filter(b=>b.status==='לבדוק').map(b=>({id:b.id,name:b.name})),
-        gifts:S.baby.filter(b=>b.status==='לקבל').map(b=>({id:b.id,name:b.name,giver:b.giver||''})),
-        // Zap prices found by the daily job (data/pricecheck.json), for items still to buy or check
-        prices:S.baby.filter(b=>['לקנות','לבדוק'].includes(b.status)).map(b=>{const p=S.pricecheck.find(x=>x.id===b.id);
-          return p&&p.count?{id:b.id,name:b.name,price:has(b.price)?Number(b.price):null,low:p.low,median:p.median,high:p.high,count:p.count,loose:!!p.loose}:null}).filter(Boolean),
-        dups:Object.entries(g).filter(([,bs])=>bs.length>1&&new Set(bs.map(b=>b.status)).size>1).map(([name,bs])=>({name,statuses:[...new Set(bs.map(b=>b.status))].slice(0,2),ids:bs.map(b=>b.id)})),
-        budget:{left:st.fp?Math.round((st.fp.budget-st.fpSum)*100)/100:null,planned:Math.round(st.buySum*100)/100}}})(),
     money:c?{month:k,isCurrent:true,hasIncome:c.income!==null,over,
       // the lists' pace: spent so far ÷ days gone × days in the month (a projection, shown as one)
       pace:(()=>{const d=new Date(now),day=d.getDate(),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
@@ -4607,14 +4458,13 @@ function agentSignals(now){
     savings:S.holdings.filter(h=>h.mirror).flatMap(h=>SAV.due(h,S.deposits,now).map(x=>({...x,hid:h.id,name:h.name}))),
     history:{dismissedByType},
     birthdays:S.calendar?evs.filter(e=>e.allDay&&/יום הולדת|יומולדת/.test(e.title)&&+e.s>=+t0&&+e.s<+t0+8*864e5).map(e=>({title:e.title,day:dkey(e.s)})):[],
-    birthSteps:birthDue()?birthPlan(birthDue()).map(x=>({t:x.t,date:dkey(x.date),left:x.left||0})):[],
     tasks:S.tasks.filter(t=>['new','planned','waiting'].includes(t.status)&&!(t.snoozedUntil>now)).map(t=>{const st=taskSync(t);
       return {id:t.id,title:t.title,status:t.status,minutes:Number(t.estimatedMinutes)||null,idleDays:Math.floor((now-(t.progressAt||t.createdAt||now))/864e5),
         postponed:t.postponeCount||0,waiting:t.waitingReason||'',scheduled:!!st&&st.state!=='failed',due:t.dueDate||null,hasSteps:S.tasks.some(x=>x.linkedEntity==='task/'+t.id)}})};
 }
 function agentPrefs(){const sugg={},mutedTypes={};S.prefs.forEach(p=>{if(p.kind==='sugg')sugg[p.sid]={state:p.state,until:p.until};if(p.kind==='mute')mutedTypes[p.type]=true});return {sugg,mutedTypes}}
 // fixed suggestions for looking at the screen without real data (#flags=demo)
-const DEMO_SIG=now=>({now,freeEvenings:[{s:now+8*36e5,e:now+12*36e5}],grocery:{open:9},baby:{toBuy:[{id:'d1',name:'מנשא'},{id:'d2',name:'מוניטור'},{id:'d3',name:'שידה'}]},money:{}});
+const DEMO_SIG=now=>({now,freeEvenings:[{s:now+8*36e5,e:now+12*36e5}],grocery:{open:9},money:{}});
 function suggestions(limit=2){const now=Date.now();return AGENT.suggest(FLAGS.demo?DEMO_SIG(now):agentSignals(now),agentPrefs(),limit).filter(c=>!S.sgHide[c.id])}
 const PART_HE={urgency:'דחיפות',usefulness:'תועלת',confidence:'ביטחון בנתונים',timing:'תזמון',annoyance:'הפרעה',duplication:'כפילות'};
 // suggestions start folded into one line ("הצעה בשבילכם"); a tap opens them (per screen, until the app is closed)
@@ -4624,7 +4474,7 @@ function sgFold(key,list){
     ${open?`<div class="sgcards">${list.map((c,i)=>sgCard(c,i===0)).join('')}</div>`:''}</div>`;
 }
 document.addEventListener('click',e=>{const f=e.target.closest('[data-sgfold]');if(!f)return;const k=f.dataset.sgfold;S.sgOpen=S.sgOpen||{};S.sgOpen[k]=!S.sgOpen[k];
-  ({today:renderToday,baby:renderBaby,cal:renderCal})[k]();const w=document.querySelector(`[data-sgfold="${k}"]`);if(S.sgOpen[k]&&w)popIn(w.parentNode.querySelectorAll('.sgcard'))});
+  ({today:renderToday,cal:renderCal})[k]();const w=document.querySelector(`[data-sgfold="${k}"]`);if(S.sgOpen[k]&&w)popIn(w.parentNode.querySelectorAll('.sgcard'))});
 function sgCard(c,main){
   const why=S.sgWhy===c.id;
   const ill=main&&SG_ILL[c.type];
@@ -4638,7 +4488,7 @@ function sgCard(c,main){
   </article>`;
 }
 /* ---------- "מנהל הבית": the home screen's cards, what is waiting for an answer, what was done lately, quick actions ---------- */
-const MH_DOM={calendar:['לו"ז','cal'],tasks:['משימות','task'],baby:['תינוק','baby'],money:['כסף','money'],savings:['חיסכון','sav'],grocery:['קניות','shop']};
+const MH_DOM={calendar:['לו"ז','cal'],tasks:['משימות','task'],money:['כסף','money'],savings:['חיסכון','sav'],grocery:['קניות','shop']};
 const MH_IC={cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   check:'<path d="m5 12 5 5 9-10"/>',basket:'<path d="M4 10h16l-1.6 9H5.6zM8 10l4-6 4 6M9 14v2M12 14v2M15 14v2"/>',cart:'<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
@@ -4647,7 +4497,7 @@ const mhI=(k,cls='')=>`<svg class="mhi ${cls}" viewBox="0 0 24 24" aria-hidden="
 const agoHe=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<2?'עכשיו':m<60?`לפני ${m} דקות`:m<120?'לפני שעה':m<1440?`לפני ${Math.floor(m/60)} שעות`:m<2880?'אתמול':`לפני ${Math.floor(m/1440)} ימים`};
 function mhCard(c){
   const [tag,tone]=MH_DOM[c.domain]||['הצעה','task'],ill=SG_ILL[c.type],why=S.sgWhy===c.id,menu=S.sgMenu===c.id,dep=c.primaryAction.type==='deposit';
-  const icon=['savings','money','baby'].includes(c.domain)?'coin':'cal';
+  const icon=['savings','money'].includes(c.domain)?'coin':'cal';
   const acts=dep?`<button class="btn" data-svok="${esc(c.primaryAction.hid)}|${esc(c.primaryAction.month)}">אישור</button><button class="btn ghost" data-svedit="${esc(c.primaryAction.hid)}|${esc(c.primaryAction.month)}">עריכה</button>`
     :`<button class="btn" data-sgdo="${esc(c.id)}">${esc(c.primaryAction.label||'בואו נעשה את זה')}</button><button class="btn ghost" data-sglater="${esc(c.id)}">אחר כך</button>`;
   return `<article class="card mhcard" data-sid="${esc(c.id)}">
@@ -4691,10 +4541,8 @@ function buySheet(){
    <p class="small muted">הבדיקה לא משנה שום נתון. רק "לרשום כהוצאה" או "למשימה" כותבים, ורק אחרי אישור.</p>`);
   const calcBuy=()=>{const name=$('byName').value.trim(),amt=parseAmt($('byAmt').value),k=monthKey(new Date()),c=calc(k);
     if(!(amt>0)){$('byOut').innerHTML='<span class="small muted">כתבו מה ובכמה, ונראה איך זה משפיע על החודש.</span>';$('byActs').hidden=true;return}
-    const dup=name?CMD.babyMatches(name,S.baby):[];
     const flow=c&&c.flow!==null?c.flow:null;
-    $('byOut').innerHTML=`${flow===null?`<span class="small muted">ל${esc(monthLabel(k))} אין הכנסה רשומה, אז אי אפשר לחשב את ההשפעה.</span>`:`<span class="small muted">העודף של ${esc(monthLabel(k))}</span><b class="fcbig num">${signed(Math.round(flow))} ← ${signed(Math.round(flow-amt))}</b><span class="small ${flow-amt<0?'neg':'muted'}">${flow-amt<0?'הרכישה תכניס את החודש למינוס.':flow-amt<1000?'נשאר מרווח קטן החודש.':'החודש יכול לשאת את זה.'}</span>`}
-      ${dup.length?`<span class="small">ברשימת התינוק כבר יש: ${dup.map(b=>`<b>${esc(b.name)}</b> (${esc(b.status)})`).join(', ')}</span>`:''}`;
+    $('byOut').innerHTML=`${flow===null?`<span class="small muted">ל${esc(monthLabel(k))} אין הכנסה רשומה, אז אי אפשר לחשב את ההשפעה.</span>`:`<span class="small muted">העודף של ${esc(monthLabel(k))}</span><b class="fcbig num">${signed(Math.round(flow))} ← ${signed(Math.round(flow-amt))}</b><span class="small ${flow-amt<0?'neg':'muted'}">${flow-amt<0?'הרכישה תכניס את החודש למינוס.':flow-amt<1000?'נשאר מרווח קטן החודש.':'החודש יכול לשאת את זה.'}</span>`}`;
     $('byActs').hidden=false};
   ['byName','byAmt'].forEach(id=>$(id).addEventListener('input',calcBuy));calcBuy();$('byName').focus();
   $('byTask').onclick=async()=>{const name=$('byName').value.trim()||'רכישה';closeSheet();
@@ -4765,12 +4613,9 @@ function runAction(c){
   if(a.type==='prepare_event'){showTab('cal');openCalAdd(a.text,{target:a.target});return}
   if(a.type==='find_time'){findTimeSheet(S.tasks.find(t=>t.id===a.taskId));return}
   if(a.type==='ask_blocker'){blockerSheet(S.tasks.find(t=>t.id===a.taskId));return}
-  if(a.type==='baby_review'){babyReviewSheet();return}
-  if(a.type==='baby_item'){babySheet(S.baby.find(b=>b.id===a.id));return}
   if(a.type==='gift_task'){cmdStart('משימה: לקנות מתנה - '+a.title,true);return}
   if(a.type==='arik'){arikOpen(a.text);return}
   if(a.type==='split_task'){splitSheet(S.tasks.find(t=>t.id===a.taskId));return}
-  if(a.type==='baby_filter'){S.bFilter=a.status;showTab('baby');renderBaby();return}
   if(a.type==='holding'){const h=S.holdings.find(x=>x.id===a.hid);if(h){showTab('sav');holdingSheet(h)}return}
   if(a.type==='deposit'){const h=S.holdings.find(x=>x.id===a.hid);if(h){showTab('sav');depositSheet(h,null,a.month)}return}
   if(a.type==='open_tab'){
@@ -4809,13 +4654,12 @@ function taskSheet(t){
   if(!isNew){const d=$('tsDel');d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='ללחוץ שוב למחיקה';return}closeSheet();store.del('tasks',t.id)}}
 }
 /* ---------- free text: a sentence becomes a plan (CMD.parse); the app shows it, asks only for what is missing, and runs it after a tap ---------- */
-// how much the app does by itself, per area (data/prefs.json, app only). Money and baby purchases always wait for a tap.
+// how much the app does by itself, per area (data/prefs.json, app only). Money always waits for a tap.
 const AUTO_CAP=[
   {k:'grocery',t:'רשימת קניות',levels:['suggest','prepare','auto']},
   {k:'tasks',t:'משימות',levels:['suggest','prepare','auto']},
   {k:'calendar',t:'יומן',levels:['suggest','prepare'],note:'אירוע נשלח ליומן רק אחרי אישור שלכם'},
-  {k:'money',t:'הוצאות',levels:['suggest'],note:'תמיד באישור: הוצאה לא נרשמת בלי לחיצה שלכם'},
-  {k:'baby',t:'קניות לתינוק',levels:['suggest'],note:'תמיד באישור: סימון קנייה ומחיר'}];
+  {k:'money',t:'הוצאות',levels:['suggest'],note:'תמיד באישור: הוצאה לא נרשמת בלי לחיצה שלכם'}];
 const AUTO_HE={suggest:'להציע',prepare:'להכין',auto:'לבצע לבד'};
 const autoLevel=k=>{const c=AUTO_CAP.find(x=>x.k===k),p=S.prefs.find(x=>x.kind==='auto'&&x.cap===k);return c&&p&&c.levels.includes(p.level)?p.level:'suggest'};
 const CMD_ROW=k=>({var:VAR_ROW,shop:SHOP_ROW,food:foodRow(monthKey(new Date())),cash:CASH})[k]||VAR_ROW;
@@ -4834,9 +4678,9 @@ $('cmdForm').onsubmit=e=>{e.preventDefault();const v=$('cmdText').value.trim();i
 async function cmdStart(text,direct){
   // a question, a reminder, his name, or a sentence no rule knows: אריק takes it (the conversation, and the cloud when needed)
   const ai=ARIK.intent(text);
-  if(!direct&&(ai.intent!=='other'||(/^\s*(היי\s+|הי\s+)?אריק/.test(text)&&CMD.parse(ai.rest,{baby:S.baby}).kind==='unknown')||CMD.parse(ai.rest,{baby:S.baby}).kind==='unknown')){$('cmdText').value='';arikOpen(text);return}
+  if(!direct&&(ai.intent!=='other'||(/^\s*(היי\s+|הי\s+)?אריק/.test(text)&&CMD.parse(ai.rest).kind==='unknown')||CMD.parse(ai.rest).kind==='unknown')){$('cmdText').value='';arikOpen(text);return}
   text=ai.rest;
-  const r=CMD.parse(text,{baby:S.baby}),a=r.actions[0];
+  const r=CMD.parse(text),a=r.actions[0];
   const lv=r.kind==='grocery'?autoLevel('grocery'):r.kind==='task'?autoLevel('tasks'):r.kind==='event'?autoLevel('calendar'):'suggest';
   if(r.kind==='grocery'&&a&&lv!=='suggest'){
     if(lv==='prepare'){$('cmdText').value='';showTab('shop');$('gName').value=a.text;gPreview();$('gName').focus();return}
@@ -4852,12 +4696,10 @@ async function cmdStart(text,direct){
 function cmdSheet(text,r){
   const o=S.cmdO={text,r,owner:myWho()||'shared',target:'shared'};
   const draw=()=>{
-    const r=o.r,b=r.item&&S.baby.find(x=>x.id===r.item.id),mk=monthKey(new Date());
+    const r=o.r,mk=monthKey(new Date());
     const steps=r.actions.map(a=>{
-      if(a.type==='baby_status'){const tk=bTask(b||{id:a.id});return `<li><b>לסמן את "${esc(a.name)}" כנקנה</b>${tk?`<span class="cmdnote">גם המשימה "${esc(tk.title)}" תסומן כבוצעה</span>`:''}</li>`}
-      if(a.type==='baby_price')return b&&has(b.price)&&Number(b.price)===a.price?'':`<li><b>לעדכן את המחיר של "${esc(a.name)}" ל־${fmt(a.price)} ₪</b>${b&&has(b.price)?`<span class="cmdnote">היום רשום ${fmt(b.price)} ₪</span>`:''}</li>`;
-      if(a.type==='expense'){const baby=r.kind==='baby_purchase',row=CMD_ROW(a.row);
-        return `<li>${baby?'<label class="ck"><input type="checkbox" id="cxOn" checked> <b>גם לרשום הוצאה</b></label>':'<b>לרשום הוצאה</b>'}
+      if(a.type==='expense'){const row=CMD_ROW(a.row);
+        return `<li><b>לרשום הוצאה</b>
           <div class="tsrow"><div class="field"><label class="lbl" for="cxAmt">סכום (₪)</label><input class="in num" id="cxAmt" inputmode="decimal" value="${a.amount===null?'':a.amount}"></div>
           <div class="field"><label class="lbl" for="cxName">על מה</label><input class="in" id="cxName" value="${esc(a.name)}" autocomplete="off"></div></div>
           <div class="field"><label class="lbl" for="cxRow">באיזו רשימה (${esc(monthLabel(mk))})</label><select class="in" id="cxRow">${listRows().map(n=>`<option${n===row?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
@@ -4870,21 +4712,19 @@ function cmdSheet(text,r){
         <div class="chips" data-cmdcal>${['shared','yosef','tchiya'].map(k=>`<button type="button" class="chip" data-v="${k}" aria-checked="${o.target===k}">${k==='shared'?'יומן משותף':'היומן של '+WHO[k].n}</button>`).join('')}</div></li>`}
       return '';
     }).join('');
-    const choose=r.choices?`<li><b>לאיזה פריט התכוונתם?</b><div class="chips" data-cmdpick>${r.choices.map(c=>`<button type="button" class="chip" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></li>`:'';
-    const ok=r.actions.length&&!r.choices;
+    const ok=r.actions.length;
     openSheet('לפני שמבצעים',`<p class="cmdask">ביקשתם: <q>${esc(o.text)}</q></p>${r.note?`<p class="cmdnote">${esc(r.note)}</p>`:''}
-      ${choose||steps?`<ol class="cmdsteps">${choose}${steps}</ol>`:''}
+      ${steps?`<ol class="cmdsteps">${steps}</ol>`:''}
       <div class="actions">${ok?'<button class="btn" id="cmdRun">ביצוע</button>':''}<button class="btn ghost" id="cmdFix">תיקון</button></div>`);
     $('cmdFix').onclick=()=>{closeSheet();showTab('today');$('cmdText').value=o.text;$('cmdText').focus()};
     if(ok)$('cmdRun').onclick=()=>cmdRun(o);
-    const pk=document.querySelector('[data-cmdpick]');if(pk)pk.onclick=e=>{const bt=e.target.closest('[data-v]'),it=bt&&S.baby.find(x=>x.id===bt.dataset.v);if(!it)return;o.r=CMD.parse(o.text,{baby:[it]});draw()};
   };
   draw();
 }
 async function cmdRun(o){
   const acts=o.r.actions,done=[],val=id=>($(id)||{}).value||'';
   const ex=acts.find(a=>a.type==='expense');let exp=null;
-  if(ex&&(!$('cxOn')||$('cxOn').checked)){const amount=parseAmt(val('cxAmt')),name=val('cxName').trim();
+  if(ex){const amount=parseAmt(val('cxAmt')),name=val('cxName').trim();
     if(!(amount>0)){$('cxAmt').focus();toast('חסר סכום');return}
     if(!name){$('cxName').focus();toast('כתבו על מה ההוצאה');return}
     exp={month:monthKey(new Date()),row:val('cxRow')||VAR_ROW,name,amount,date:today(),createdAt:Date.now(),source:'app'};if(S.uid)exp.by=S.uid}
@@ -4894,10 +4734,6 @@ async function cmdRun(o){
   if(ev){const p=parseEvent(ev.text);if(!p.title){toast('כתבו מה האירוע');return}
     req={op:'add',target:o.target,title:p.title,start:p.start,end:p.end,allDay:p.allDay,status:'pending',createdAt:Date.now()};if(S.uid)req.by=S.uid}
   closeSheet();$('cmdText').value='';S.cmdO=null;buzz(10);
-  const bs=acts.find(a=>a.type==='baby_status'),bp=acts.find(a=>a.type==='baby_price');
-  if(bs){const up={status:'נקנה'};if(bp)up.price=bp.price;
-    if(await store.update('baby',bs.id,up)){done.push(`"${bs.name}" סומן כנקנה`);
-      S.tasks.filter(x=>x.linkedEntity==='baby/'+bs.id&&x.status!=='done'&&x.status!=='cancelled').forEach(x=>store.update('tasks',x.id,{status:'done',completedAt:Date.now(),progressAt:Date.now()}))}}
   if(exp&&await store.add('variable',exp))done.push(`נרשמה הוצאה של ${fmt(exp.amount)} ₪ ב"${exp.row}"`);
   const g=acts.find(a=>a.type==='grocery_add');if(g){const docs=cmdGroceryDocs(g.text);if(docs.length&&await store.addMany('grocery',docs))done.push(`נוספו ${docs.length} מוצרים לקניות`)}
   if(task&&await store.add('tasks',task))done.push('נוספה משימה');
@@ -4937,7 +4773,7 @@ function learnNote(k,v){if(!v)return;const d=learnDoc(),m={...(d[k]||{})};m[v]=(
 /* ---------- אריק in the app: a conversation that remembers (data/arik.json), answers from the data on the phone,
    sends what it cannot answer to אריק בענן (Claude Code in GitHub Actions, the reply comes back to the same thread),
    and keeps reminders (data/reminders.json; the sheet's script sends them as a notification on time) ---------- */
-const ARIK_CHIPS=['מה יש לי היום ומה הכי דחוף?','תעשה לי סדר במשימות של השבוע','כמה נשאר לנו להוציא החודש?','מה עדיין חסר לנו לקראת הלידה?','מה אתה מציע לקדם עכשיו?'];
+const ARIK_CHIPS=['מה יש לי היום ומה הכי דחוף?','תעשה לי סדר במשימות של השבוע','כמה נשאר לנו להוציא החודש?','מה אתה מציע לקדם עכשיו?'];
 const arikVoice=()=>{try{return localStorage.getItem('hb_arik_voice')==='1'}catch(e){return false}};
 function arikSpeak(t){if(!arikVoice()||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_"]/g,''));u.lang='he-IL';u.rate=1.02;
   const v=speechSynthesis.getVoices().find(x=>/^he/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
@@ -4987,47 +4823,13 @@ function arikLocal(intent,rest){
     const amt=CMD.amount(rest)??(rest.match(/(\d{2,})/)||[])[1];
     return {text:amt?'פותח את בדיקת הרכישה עם הסכום.':'בוא נבדוק: מה רוצים לקנות ובכמה?',acts:[{label:'לבדיקת רכישה',run:()=>{closeSheet();buySheet();if(amt){$('byAmt').value=amt;$('byAmt').dispatchEvent(new Event('input'))}}}],auto:()=>{closeSheet();buySheet();if(amt){$('byAmt').value=amt;$('byAmt').dispatchEvent(new Event('input'))}}};
   }
-  if(intent==='baby_missing'){
-    const st=babyStats(),buy=st.by('לקנות').sort((a,b)=>bRank(a)-bRank(b)),chk=st.by('לבדוק'),gift=st.by('לקבל');
-    if(!st.total)return {text:'רשימת התינוק ריקה.',acts:[]};
-    return {text:`${st.bp}% מוכן. נשארו ${buy.length} לקנות${buy.length?` (קודם: ${buy.slice(0,3).map(b=>b.name).join(', ')})`:''}, ${chk.length} לבדוק, ו-${gift.length} מחכים למתנה${gift.filter(b=>!b.giver).length?`, מתוכם ${gift.filter(b=>!b.giver).length} בלי שידוע מי מביא`:''}.${st.fp?` בקופת הקנייה הראשונה נשארו ${ils(st.fp.budget-st.fpSum)}.`:''}`,acts:[{label:'לרשימת התינוק',run:()=>{closeSheet();S.bFilter='לקנות';showTab('baby');renderBaby()}}]};
-  }
   if(intent==='advance'){
     const sg=suggestions(3);if(!sg.length)return {text:ARIK.say('nothing'),acts:[]};
     return {text:`שלושה דברים שהייתי מקדם:\n${sg.map((x,i)=>`${i+1}. ${x.title}`).join('\n')}`,acts:sg.map(x=>({label:x.primaryAction.label||x.title,run:()=>{closeSheet();runAction(x)}}))};
   }
   return null;
 }
-/* ---------- אריק, more: events by talking, prices, the month, goals, the birth (bag, timeline), birthdays, appointments, receipts ---------- */
-const birthDue=()=>{const p=S.prefs.find(x=>x.id==='birth');return p&&p.due||null};
-const BAG_DEFAULT=['תעודות זהות ומסמכים','כרטיס קופת חולים והפניות','מטען לטלפון וכבל ארוך','בגדים נוחים ופיג׳מה','חזיית הנקה','תחתונים חד־פעמיים','גרביים ונעלי בית','מוצרי טיפוח ומברשת שיניים','מגבת','חטיפים ובקבוק מים','בגד גוף ואוברול לתינוקת','כובע וגרביים לתינוקת','שמיכה דקה לתינוקת','חיתולים ומגבונים','כיסא בטיחות מותקן ברכב'];
-const bagDoc=()=>S.prefs.find(x=>x.id==='bag')||{kind:'bag',items:BAG_DEFAULT.map(t=>({t,done:false}))};
-// what to close before the birth, counted back from the due date; each step looks at the real lists where it can
-function birthPlan(due){
-  const d0=new Date(due+'T12:00'),at=w=>{const d=new Date(d0);d.setDate(d.getDate()-w*7);return d};
-  const st=babyStats(),big=S.baby.filter(b=>['שינה וריהוט','עגלה ורכב'].includes(b.category)&&!['נקנה','לא חובה'].includes(b.status));
-  const gifts=S.baby.filter(b=>b.status==='לקבל'&&!b.giver),bag=bagDoc().items,bagLeft=bag.filter(x=>!x.done).length;
-  return [
-    {w:10,t:'לסגור את הציוד הגדול (שינה, עגלה, רכב)',left:big.length,what:big.slice(0,3).map(b=>b.name).join(', ')},
-    {w:8,t:'להזמין את מה שנשאר ברשימת התינוק',left:st.by('לקנות').length},
-    {w:6,t:'לכבס את בגדי התינוקת ולסדר את הפינה שלה',left:null},
-    {w:5,t:'לארוז תיק ללידה',left:bagLeft},
-    {w:4,t:'להתקין את כיסא הבטיחות ברכב',left:null},
-    {w:3,t:'לוודא מי מביא כל מתנה',left:gifts.length},
-    {w:2,t:'לסדר מסמכים ולהכין אוכל למקפיא',left:null},
-  ].map(x=>({...x,date:at(x.w)}));
-}
-function bagSheet(){
-  const draw=()=>{const d=bagDoc();openSheet('תיק ללידה',`<p class="cmdnote">רשימה כללית. אפשר להוסיף ולמחוק פריטים. מה שמסומן נשמר לשניכם.</p>
-    <div class="baglist">${d.items.map((x,i)=>`<label class="bagrow"><input type="checkbox" data-bagi="${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span><button type="button" class="bare link" data-bagdel="${i}" aria-label="מחיקה: ${esc(x.t)}">${I.trash}</button></label>`).join('')}</div>
-    <form class="addline" id="bagAdd" style="margin-top:10px"><input class="in" id="bagNew" placeholder="להוסיף לתיק…" autocomplete="off"><button class="btn">הוספה</button></form>
-    <p class="small muted num">${d.items.filter(x=>x.done).length} מתוך ${d.items.length} בתיק</p>`);
-    const save=items=>{const doc={kind:'bag',items,at:Date.now()};S.prefs=S.prefs.filter(x=>x.id!=='bag').concat([{id:'bag',...doc}]);store.put('prefs','bag',doc);draw()};
-    $('sheetBody').querySelectorAll('[data-bagi]').forEach(c=>c.onchange=()=>{const it=bagDoc().items.map(x=>({...x}));it[+c.dataset.bagi].done=c.checked;save(it)});
-    $('sheetBody').querySelectorAll('[data-bagdel]').forEach(b=>b.onclick=e=>{e.preventDefault();const it=bagDoc().items.filter((_,i)=>i!==+b.dataset.bagdel);save(it)});
-    $('bagAdd').onsubmit=e=>{e.preventDefault();const t=$('bagNew').value.trim();if(t)save(bagDoc().items.concat([{t,done:false}]))}};
-  draw();
-}
+/* ---------- אריק, more: events by talking, prices, the month, goals, birthdays, appointments, receipts ---------- */
 // events whose title says what they are
 const evsAhead=(days,re)=>{const now=Date.now(),end=now+days*864e5;return calEvents().filter(e=>+e.e>now&&+e.s<end&&re.test(e.title))};
 const dmShort=d=>`${HDAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
@@ -5037,12 +4839,6 @@ function busText(d,c){const now=Date.now(),legs=(c.legs||[]).slice(),pm=new Date
     return `קו ${c.line} מ${l.name}: ${e.length?e.slice(0,3).map(x=>`${hm(x)} (בעוד ${Math.max(0,Math.round((x-now)/6e4))} דק׳)`).join(', ')+(l.ride?`. עם הראשון תגיע ל${l.to} בערך ב-${hm(new Date(+e[0]+l.ride*6e4))}`:''):'אין כרגע נתוני זמן אמת'}`}).join('\n')}
 function arikMore(intent,rest){
   const now=Date.now(),acts=[];
-  if(intent==='due_date'){const due=ARIK.dateOf(rest,now);if(!due)return {text:'לא הצלחתי לקרוא את התאריך. אפשר לכתוב למשל "תאריך הלידה המשוער 15.12".',acts};
-    const doc={kind:'birth',due,at:now,by:S.uid||null};S.prefs=S.prefs.filter(x=>x.id!=='birth').concat([{id:'birth',...doc}]);store.put('prefs','birth',doc);
-    const w=Math.round((new Date(due+'T12:00')-now)/(7*864e5));return {text:`רשמתי: הלידה המשוערת ב-${due.split('-').reverse().join('/')}, בעוד כ-${w} שבועות. מעכשיו אבנה לפי זה את לוח הזמנים.`,acts:[{label:'ללוח הזמנים',run:()=>arikHear('מה צריך לסגור עד הלידה?')}]}}
-  if(intent==='birth_plan'){const due=birthDue();if(!due)return {text:'כדי לבנות לוח זמנים אני צריך את תאריך הלידה המשוער. כתבו לי למשל "תאריך הלידה המשוער 15.12".',acts};
-    const p=birthPlan(due);return {text:`לוח הזמנים עד הלידה (${due.split('-').reverse().join('/')}):\n${p.map(x=>`${x.date<new Date()?'⚠ ':''}עד ${dmShort(x.date)}: ${x.t}${x.left===null?'':x.left?` (נשארו ${x.left}${x.what?': '+x.what:''})`:' ✓'}`).join('\n')}`,acts:[{label:'לתיק ללידה',run:()=>bagSheet()},{label:'לרשימת התינוק',run:()=>{closeSheet();showTab('baby')}}]}}
-  if(intent==='bag'){const d=bagDoc(),left=d.items.filter(x=>!x.done);return {text:left.length?`בתיק חסרים עוד ${left.length}: ${left.slice(0,5).map(x=>x.t).join(', ')}${left.length>5?' ועוד':''}.`:'התיק מוכן. כל הכבוד, זה יותר ממה שרוב האנשים יכולים להגיד.',acts:[{label:'לרשימת התיק',run:()=>bagSheet()}]}}
   if(intent==='birthdays'){const es=evsAhead(60,/יום הולדת|יומולדת|יום נישואין|יום השנה/);
     return es.length?{text:`בחודשיים הקרובים:\n${es.slice(0,6).map(e=>`${dmShort(e.s)}: ${e.title}`).join('\n')}`,acts:es.slice(0,2).map(e=>({label:`מתנה: ${e.title}`.slice(0,40),run:()=>{closeSheet();cmdStart('משימה: לקנות מתנה ל'+e.title.replace(/יום הולדת|יומולדת/,'').trim(),true)}}))}
       :{text:'לא מצאתי ימי הולדת ביומנים בחודשיים הקרובים. אם תוסיפו אותם ליומן (אירוע של יום שלם עם "יום הולדת" בשם), אזכיר מראש.',acts}}
@@ -5061,8 +4857,6 @@ function arikMore(intent,rest){
     return {text:parts.join('\n'),acts:[{label:'ליעדים',run:()=>{closeSheet();showTab('ins')}},{label:'לסימולציה',run:()=>{closeSheet();showTab('sav');forecastSheet()}}]}}
   if(intent==='price'){const q=rest.replace(/^(כמה עולה|כמה עולים|מה המחיר של|תבדוק (לי )?(את ה)?מחיר|תחפש (לי )?מחיר|תבדוק כמה עולה)\s*(של\s*)?/,'').replace(/[?.!]+$/,'').trim();
     if(!q)return {text:'מה לבדוק?',acts};
-    const b=CMD.babyMatches(q,S.baby)[0],p=b&&S.pricecheck.find(x=>x.id===b.id);
-    if(p&&p.count&&!p.loose)return {text:`"${b.name}" בזאפ: רוב המחירים בין ${ils(p.low)} ל-${ils(p.high||p.median)}, באמצע ${ils(p.median)} (נבדק ${new Date(p.at).toLocaleDateString('he-IL')}).`,acts:[{label:'למחירים',run:()=>{closeSheet();babySheet(b)}}]};
     return {text:null,price:q}}
   if(intent==='bus'){const c=S.prefs.find(x=>x.id==='commute');if(!c)return {text:'עוד לא הגדרנו את הקו והתחנות שלך.',acts};
     const d=(S.bus.find(x=>x.id==='now')||{}),fresh=d.at&&now-new Date(d.at).getTime()<3*6e4;
@@ -5136,7 +4930,7 @@ async function arikHear(text){
   if(loc){S.arikActs=loc.acts||[];await arikSave([user,{kind:'msg',role:'arik',text:loc.text}]);arikDraw();arikSpeak(loc.text);
     if(loc.auto)setTimeout(loc.auto,700);return}
   // an action the phone understands ("תוסיף לקניות…", "קנינו…", "תקבע…"): the usual plan and confirmation
-  const r=CMD.parse(fc&&/(את זה|הזה|הזאת)/.test(rest)?rest.replace(/את זה|הזה|הזאת/,fc.title):rest,{baby:S.baby});
+  const r=CMD.parse(fc&&/(את זה|הזה|הזאת)/.test(rest)?rest.replace(/את זה|הזה|הזאת/,fc.title):rest);
   if(r.kind!=='unknown'){await arikSave([user,{kind:'msg',role:'arik',text:'מכין את זה. תבדקו ותאשרו.'}]);closeSheet();cmdStart(fc&&/(את זה|הזה|הזאת)/.test(rest)?rest.replace(/את זה|הזה|הזאת/,fc.title):rest,true);return}
   // everything else (and "explain"): to אריק בענן, with what is on the screen
   const ask={kind:'ask',role:'user',text,status:'pending',tab:S.tab==='today'&&S.arikFrom?S.arikFrom:S.tab,focus:fc?{kind:fc.kind,id:fc.id,title:fc.title}:null,by:S.uid||null,at:Date.now()};
@@ -5167,7 +4961,7 @@ function arikOpen(first){
   arikDraw();if(first)arikHear(first);else setTimeout(()=>$('arikText')&&$('arikText').focus(),80);
 }
 function arikDraw(){const el=$('arikLog');if(!el)return;const ms=arikMsgs();
-  el.innerHTML=(ms.length?'':`<div class="arikmsg bot"><span>${esc(ARIK.say('hello'))} אפשר לשאול אותי על היום, המשימות, הכסף, התינוק, או לבקש שאזכיר משהו.</span></div>`)+
+  el.innerHTML=(ms.length?'':`<div class="arikmsg bot"><span>${esc(ARIK.say('hello'))} אפשר לשאול אותי על היום, המשימות, הכסף, או לבקש שאזכיר משהו.</span></div>`)+
     ms.map(m=>{const mine=m.role==='user';const wait=m.kind==='ask'&&m.status==='pending';
       const bq=m.bus&&S.bus.find(x=>x.id==='now'&&new Date(x.at).getTime()>=m.bus-5000),cm=S.prefs.find(x=>x.id==='commute');const pq=m.pq&&S.pricecheck.find(x=>x.id===m.pq);const pqText=pq&&pq.status==='done'?(pq.count&&pq.median?`בזאפ ${pq.count} תוצאות ל"${pq.query}": רוב המחירים בין ${ils(pq.low)} ל-${ils(pq.high||pq.median)}, באמצע ${ils(pq.median)}.${pq.loose?' התוצאות לא בדיוק תואמות, כדאי לבדוק.':''}`:`לא מצאתי בזאפ תוצאות ל"${pq.query}".`):'';
       return `<div class="arikmsg ${mine?'me':'bot'}${m.push?' push':''}"><span>${m.push&&m.title?`<em class="arikpt">${esc(m.title.replace(/^אריק · /,''))}</em><br>`:''}${esc(m.text).replace(/\n/g,'<br>')}${bq&&cm?`<br><b>${esc(busText(bq,cm)).replace(/\n/g,'<br>')}</b>`:''}${pqText?`<br><b>${esc(pqText)}</b>${(pq.offers||[]).map(o=>`<br><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(o.title.slice(0,40))} · ${ils(o.price)}</a>`).join('')}`:''}</span><small>${mine?esc(whoSaid(m.by)):'אריק'}${m.push?' · נשלח לטלפון':''}${m.kind==='ask'?' · לאריק בענן':''} · ${agoHe(m.at||Date.now())}</small></div>`+
@@ -5190,7 +4984,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-arikchip]'
   if(e.target.closest('[data-arikopen]')){arikOpen();return}});
 /* ---------- the control room: every agent, when it ran, what it found, and what אריק המנהל decided ---------- */
 const AGENTS_HE=[['manager','אריק המנהל','מחליט מה מגיע לטלפונים, 3 פעמים ביום'],['morning','בוקר טוב','הודעת הבוקר'],['remind','תזכורות','מה שביקשתם שאריק יזכיר'],['bus','אוטובוסים','קו 20 בדרך לעבודה ובחזרה'],
-  ['agent-prices','השוואת מחירים','זאפ לפריטי התינוק, שופרסל מול רמי לוי'],['grocery','מחירי סופר','רמי לוי, כל שעה'],['prices','מחירים וחסכונות','מניות, קרנות והפקדות אוטומטיות'],
+  ['agent-prices','השוואת מחירים','שופרסל מול רמי לוי, ומחירים שביקשתם מאריק'],['grocery','מחירי סופר','רמי לוי, כל שעה'],['prices','מחירים וחסכונות','מניות, קרנות והפקדות אוטומטיות'],
   ['weekly','סיכום שבועי','שישי בצהריים'],['monthly','סיכום חודשי','ב־1 לחודש'],['arik','אריק בענן','שאלות שהטלפון לא ידע לענות']];
 const BOARD_ST={new:['ממתין להחלטה','var(--ink-2)'],sent:['נשלח','var(--pos)'],held:['מחכה לבוקר','var(--warn,#C98A1B)'],dropped:['ירד','var(--ink-3,var(--ink-2))']};
 function agentHealth(r){if(!r)return ['gray','עוד לא רץ'];if(!r.ok)return ['red','נכשל'];if(r.every_h&&Date.now()-r.at>r.every_h*1.5*3600000)return ['amber','מאחר'];return ['green','תקין']}
@@ -5213,11 +5007,11 @@ function agentsSheet(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-agents]'))agentsSheet()});
 
 /* ---------- what the app learned about us: every preference can be seen, changed, or deleted ---------- */
-const SG_TYPE_HE={grocery_run:'ערב פנוי לקניות',free_evening:'ערב פנוי יחד',pattern_due:'דברים שחוזרים כל כמה זמן',busy_day:'יום עמוס',baby_buy:'מה לקנות לתינוק',baby_check:'פריטים לבדוק לתינוק',baby_dup:'כפילויות ברשימת התינוק',baby_budget:'תקציב התינוק',money_no_income:'חודש בלי הכנסה רשומה',money_over:'חריגה ממסגרת',task_stuck:'משימה תקועה',task_fit:'זמן פנוי למשימה',savings_due:'הפקדה שהגיע מועדה',savings_missed:'חודש בלי הפקדה',task_overdue:'משימה שעבר המועד שלה',cal_conflict:'שני אירועים באותה שעה',money_pace:'קצב הוצאה לקראת חריגה',savings_stale:'יתרה שלא עודכנה',task_split:'חלוקת משימה גדולה',money_change:'השוואה לחודש שעבר',baby_gift:'פריטים שמחכים למתנה',baby_price:'מחירים לפריטי תינוק',grocery_compare:'השוואת סל הסופר',sub_up:'קבוע שהתייקר',birthday:'ימי הולדת',birth_step:'לוח הזמנים ללידה'};
+const SG_TYPE_HE={grocery_run:'ערב פנוי לקניות',free_evening:'ערב פנוי יחד',pattern_due:'דברים שחוזרים כל כמה זמן',busy_day:'יום עמוס',money_no_income:'חודש בלי הכנסה רשומה',money_over:'חריגה ממסגרת',task_stuck:'משימה תקועה',task_fit:'זמן פנוי למשימה',savings_due:'הפקדה שהגיע מועדה',savings_missed:'חודש בלי הפקדה',task_overdue:'משימה שעבר המועד שלה',cal_conflict:'שני אירועים באותה שעה',money_pace:'קצב הוצאה לקראת חריגה',savings_stale:'יתרה שלא עודכנה',task_split:'חלוקת משימה גדולה',money_change:'השוואה לחודש שעבר',grocery_compare:'השוואת סל הסופר',sub_up:'קבוע שהתייקר',birthday:'ימי הולדת'};
 function learnedSheet(){
   const keep=!$('sheet').hidden&&$('sheetBody').querySelector('.lrnsec')?$('sheet').scrollTop:0;
   const now=Date.now(),dt=t=>t?new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}):'';
-  const hid=S.prefs.filter(p=>p.kind==='sugg'&&(p.state==='dismissed'||(p.state==='snoozed'&&(p.until||0)>now))).sort((a,b)=>(b.at||0)-(a.at||0));
+  const hid=S.prefs.filter(p=>p.kind==='sugg'&&!/^(baby_|birth_step)/.test(p.type||'')&&(p.state==='dismissed'||(p.state==='snoozed'&&(p.until||0)>now))).sort((a,b)=>(b.at||0)-(a.at||0));
   const muted=new Set(S.prefs.filter(p=>p.kind==='mute').map(p=>p.type));
   const prods=gHistory().filter(h=>h.product&&h.count>0).sort((a,b)=>b.count-a.count).slice(0,10),fg=S.prefs.filter(p=>p.kind==='prodforget');
   const two=(attr,k,on,a,b)=>`<div class="chips" ${attr}="${k}"><button type="button" class="chip" data-v="on" aria-checked="${on}">${a}</button><button type="button" class="chip" data-v="off" aria-checked="${!on}">${b}</button></div>`;
@@ -5369,7 +5163,6 @@ function renderHeads(){
   if($('hWho'))$('hWho').innerHTML=who.map(l=>`<span class="wl ${tone(ppl[l])}" title="${esc(ppl[l])}">${esc(String(ppl[l]||l).slice(0,1))}</span>`).join('');
   const set=(id,t)=>{const el=$(id);if(el)el.textContent=t};
   set('phHome',`לפי הגיליון · ${monthLabel(S.month)}`);
-  set('phBaby','עוד קצת, והבית מוכן');
   const n=openGrocery().length,est=S.gEst;set('phShop',n?`${n} מוצרים${est&&est.sum?` · כ־${fmt(est.sum)} ₪${est.missing?` (${est.missing} בלי מחיר)`:''}`:''}`:'הרשימה ריקה');
   set('phSav','בפועל, הפקדות ותיק מראה');
   const d=new Date((S.calDay||dkey(new Date()))+'T00:00'),w0=startOfWeek(d),w6=new Date(w0);w6.setDate(w6.getDate()+6);
@@ -5409,7 +5202,7 @@ document.addEventListener('touchend',e=>{
   if(SW.x===null||PTR.on)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW.x=null;
   if(Math.abs(dx)<70||Math.abs(dy)>45||Date.now()-SW.t>700)return;
   // the tab bar runs right to left: a finger moving left brings in the tab on the right (the previous one)
-  const order=[...(FLAGS.home?['today']:[]),'home','cal','baby','sav'],i=order.indexOf(S.tab),j=i+(dx<0?-1:1);
+  const order=[...(FLAGS.home?['today']:[]),'home','cal','sav'],i=order.indexOf(S.tab),j=i+(dx<0?-1:1);
   if(i<0||j<0||j>=order.length)return;
   showTab(order[j],dx<0?-28:28);
   if(navigator.vibrate)navigator.vibrate(6);
