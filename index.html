@@ -844,6 +844,12 @@ div.mhrow{grid-template-columns:auto minmax(0,1fr)}
 .feerow b{font-size:14.5px;font-weight:600}.feerow small{font-size:12px}.feerow>.num{font-weight:700;white-space:nowrap}
 .livecard{padding:12px 14px;display:flex;flex-direction:column;gap:12px}.livebox{display:flex;flex-direction:column;gap:4px}
 .livehd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.livehd b{font-size:14.5px}.livew{min-height:0}.livew[data-done]{min-height:180px}
+.stack{display:flex;flex-direction:column;gap:12px}.stack[hidden]{display:none}
+.morefold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:var(--surface-2);font-weight:700;font-size:15px;color:var(--ink-2)}
+.morefold>summary::-webkit-details-marker{display:none}
+.morefold>summary::after{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .25s}
+.morefold[open]>summary::after{transform:rotate(135deg)}
+.morefold[open]>.stack{margin-top:14px}
 .lrncard{display:flex;flex-direction:column;gap:4px;text-align:start;padding:16px;width:100%}
 .lrnsec{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}.lrnsec>h3{margin:0;font-size:15px}
 .lrnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
@@ -1266,11 +1272,10 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
     <div id="tdWaitWrap" hidden><h2 class="sec mhsec">מחכה לתשובה</h2><div id="tdWait" class="mhlist"></div></div>
     <div class="tdsec"><h2 class="sec" id="tdEvTitle">היום שלכם</h2><div class="tdrange" role="group" aria-label="טווח"><button class="bare" data-tdrange="day">היום</button><button class="bare" data-tdrange="week">השבוע</button></div></div>
     <section class="card tdlist" id="tdEvents"></section>
-    <div class="tdsec"><h2 class="sec">מקדמים יחד</h2><button class="bare link" data-tdtask="new">+ משימה</button></div>
-    <section class="card tdlist" id="tdTasks"></section>
+    <div id="tdTaskWrap" class="stack" hidden><div class="tdsec"><h2 class="sec">מקדמים יחד</h2><button class="bare link" data-tdtask="new">+ משימה</button></div>
+    <section class="card tdlist" id="tdTasks"></section></div>
     <div id="tdDoneWrap" hidden><h2 class="sec mhsec">בוצע לאחרונה</h2><div id="tdDone" class="mhlist"></div></div>
-    <button class="bare mhlearn" data-learned><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>מה האפליקציה למדה עלינו<span aria-hidden="true">‹</span></button>
-    <button class="bare mhlearn" data-agents><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:var(--accent);stroke-width:2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 14l2.5-3 2.5 2 3-4"/></svg>חדר הבקרה של הסוכנים<span aria-hidden="true">‹</span></button>
+    <button class="bare mhlearn" data-goset>הגדרות<span aria-hidden="true">‹</span></button>
   </section>
 
   <section class="tab" id="t-home">
@@ -1337,14 +1342,16 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
     <div class="phead"><div class="col"><h1 class="ptitle">החיסכון שלנו</h1><small class="psub" id="phSav"></small></div><img class="ill phill" src="img/piggy.png" alt="" aria-hidden="true"></div>
     <div id="svHero"></div>
     <div id="svChart"></div>
-    <div id="svExpo"></div>
-    <div id="svFees"></div>
-    <div id="svLive"></div>
     <div id="svAgent"></div>
     <section class="card svaccs" id="svAccounts"></section>
     <div id="svForecast"></div>
     <div id="svMirror" style="display:flex;flex-direction:column;gap:12px"></div>
     <button class="btn ghost block" id="svAdd">הוספת קופה או החזקה</button>
+    <details class="morefold"><summary>עוד פרטים</summary><div class="stack">
+      <div id="svExpo"></div>
+      <div id="svFees"></div>
+      <div id="svLive"></div>
+    </div></details>
     <div class="small muted">מחירים: מניות, אג"ח ותעודות סל בת"א מהבורסה לפי מספר נייר. ניירות בחו"ל מ־Yahoo Finance, בהמרה לשקלים לפי שער הדולר של אותו יום. קרנות נאמנות מ־Funder. גמל והשתלמות לפי יתרה שמעדכנים ידנית. המחירים מתעדכנים פעם ביום.</div>
   </section>
 
@@ -1359,13 +1366,22 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
     <div class="small muted">משכורות פחות סה"כ, בחודשים שבהם רשומה הכנסה. לחיצה על עמודה מציגה את הסכום.</div>
     <section class="card chartcard"><div class="chart" id="iChart" role="img"></div><div class="ctip num" id="iTip" hidden></div>
       <details class="tableview"><summary>הצגה כטבלה</summary><div class="flows num" id="iFlows"></div></details></section>
+    <details class="morefold"><summary>עוד פרטים</summary><div class="stack">
+    <div id="aiMore" class="stack"></div>
     <h2 class="sec" style="margin-top:8px" id="iTopTitle">לאן הלך הכסף החודש</h2>
     <section class="card chartcard" id="iTop"></section>
     <h2 class="sec" style="margin-top:8px">מה כדאי לדעת</h2>
     <div class="small muted">מחושב מהנתונים באפליקציה בכל פעם שהם משתנים.</div>
     <div id="iCards" style="display:flex;flex-direction:column;gap:12px"></div>
-    <h2 class="sec" style="margin-top:8px">ההעדפות שלכם</h2>
+    </div></details>
+    <button class="bare mhlearn" data-goset>הגדרות<span aria-hidden="true">‹</span></button>
+  </section>
+
+  <!-- SETTINGS (build.py adds the personal code, the name, the sync log and signing out at its end) -->
+  <section class="tab" id="t-set" hidden>
+    <div class="phead"><div class="col"><h1 class="ptitle">הגדרות</h1></div></div>
     <button class="bare card lrncard" data-learned><b>מה האפליקציה למדה עלינו</b><span class="small muted">הצעות שהסתרתם, סוגי הצעות, מוצרים קבועים, וכמה האפליקציה עושה לבד. אפשר לשנות ולמחוק כל דבר.</span></button>
+    <button class="bare card lrncard" data-agents><b>חדר הבקרה של הסוכנים</b><span class="small muted">מתי כל סוכן רץ, ומה הוא מצא.</span></button>
     <div class="pinrow" id="pinRow"></div>
     <div class="themerow" id="themeRow"></div>
     <form class="field" id="nickForm" style="margin-top:8px"><label class="lbl" for="nickIn">השם שלי בהתראות</label><div class="addline"><input class="in" id="nickIn" maxlength="20" autocomplete="off" placeholder="השם שבן/בת הזוג יראו"><button class="btn" type="submit">שמירה</button></div></form>
@@ -2177,14 +2193,19 @@ const AGENT = (() => {
       primaryAction: { type: 'arik', text: 'מה צריך לסגור עד הלידה?', label: 'ללוח הזמנים' },
     }, { urgency: 25, usefulness: 25, confidence: 30, timing: 5, annoyance: annoy('birth_step'), duplication: 0 }));
 
-    // a balance typed in from a statement and not updated for a long time (spec 15.10). stale: [{hid, name, days}]
-    (sig.stale || []).filter(s => s.days >= 45).forEach(s => out.push(make({
-      id: `savings_stale:${s.hid}:${Math.floor(s.days / 30)}`, type: 'savings_stale', domain: 'savings', topic: `savings:${s.hid}`,
-      title: `לעדכן את היתרה של ${s.name}?`,
-      reason: `היתרה הוזנה לפני ${s.days} ימים. מספיק להעתיק אותה מהדוח האחרון, וההפקדות שאחריו ימשיכו להתווסף לבד.`,
-      sourceRefs: [`holdings:${s.hid}`], validUntil: null,
-      primaryAction: { type: 'holding', hid: s.hid, label: 'לעדכון היתרה' },
-    }, { urgency: 10 + Math.min(10, Math.floor((s.days - 45) / 15)), usefulness: 15, confidence: 30, timing: 5, annoyance: annoy('savings_stale'), duplication: 0 })));
+    // balances typed in from a statement and not updated for a long time (spec 15.10): one reminder a month for all of
+    // them. stale: [{hid, name, days}]
+    const st = (sig.stale || []).filter(s => s.days >= 45).sort((a, b) => b.days - a.days);
+    if (st.length) {
+      const m = new Date(now), one = st.length === 1;
+      out.push(make({
+        id: `savings_stale:all:${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`, type: 'savings_stale', domain: 'savings', topic: 'savings:stale',
+        title: one ? `לעדכן את היתרה של ${st[0].name}?` : `לעדכן יתרות של ${st.length} קופות?`,
+        reason: `${one ? 'היתרה הוזנה' : 'היתרה הישנה ביותר הוזנה'} לפני ${st[0].days} ימים. מספיק להעתיק מהדוח האחרון, וההפקדות שאחריו ימשיכו להתווסף לבד.`,
+        sourceRefs: st.map(s => `holdings:${s.hid}`), validUntil: null,
+        primaryAction: one ? { type: 'holding', hid: st[0].hid, label: 'לעדכון היתרה' } : { type: 'open_tab', tab: 'sav', label: 'לקופות' },
+      }, { urgency: 10 + Math.min(10, Math.floor((st[0].days - 45) / 15)), usefulness: 15, confidence: 30, timing: 5, annoyance: annoy('savings_stale'), duplication: 0 }));
+    }
 
     return out;
   }
@@ -2380,9 +2401,9 @@ function navInd(){
   if(first){void ind.offsetWidth;ind.style.transition='';ind.dataset.placed='1'}
 }
 addEventListener('resize',navInd);
-const NO_MONTH=['today','shop','sav','cal'];
+const NO_MONTH=['today','shop','sav','cal','set'];
 // screens without their own button in the bar: the bar shows the one they belong to
-const NAV_OF={shop:'home'};
+const NAV_OF={shop:'home',set:'today'};
 const FAB_PLUS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const FAB_CART='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
 function chrome(){
@@ -3586,7 +3607,7 @@ function goalLevers(n){
   if(n===1&&S.plan){
     const R=planCalc(S.plan);
     // refunds that came back on the card and appear nowhere in the sheet: money already in the account
-    const ids=new Set(S.creditmatch.flatMap(m=>m.credits||[])),cr=tx.filter(t=>ids.has(t.id)),crSum=-cr.reduce((a,t)=>a+cSpent(t),0);
+    const ids=new Set(S.creditmatch.flatMap(m=>m.credits||[])),cr=tx.filter(t=>ids.has(t.id)&&!/^מושלם/.test(t.name)),crSum=-cr.reduce((a,t)=>a+cSpent(t),0);
     if(crSum>0)out.push({h:`${ils(Math.round(crSum))} שכבר חזרו לחשבון ולא נמצאים בתוכנית`,t:`זיכויים בכרטיס שלא נרשמו בגיליון: ${cr.map(t=>`${esc(t.name)} ${ils(-cSpent(t))} (${dmIso(t.date)})`).join(', ')}. התוכנית לא סופרת אותם, ולכן אם הם יעברו לכרית, זה ${Math.round(crSum/R.target*100)}% מהיעד, מיד.`});
     // the plan's sensitivity: how much sooner the cushion is reached with 500 ₪ more a month
     const at=(extra)=>{let acc=0;const apt=S.plan.apartment,early=R.ms.filter(m=>apt.from.includes(m.k));
@@ -3625,8 +3646,7 @@ function cushionCard(nowLine,em,left,leftSum){
       <span class="tbar big" aria-hidden="true"><i style="width:${pct}%"></i></span>
       <div class="small muted num">${R.reach?`היעד מושג ב${esc(mlab(R.reach.k))}.`:`חסרים עוד ${ils(R.gap)} כדי להגיע ליעד.`}</div>
     </div>
-    ${goalLevers(1)}
-    <details class="more"><summary>מאיפה זה מגיע</summary><ul class="num">
+    <details class="more"><summary>עוד פרטים</summary>${goalLevers(1)}<ul class="num">
       <li><b>החיסכון שכבר יש (${ils(sv.total)}) כולו מיועד:</b> ${uses.map(u=>`${esc(u[0])} ${ils(u[1])}`).join(', ')}. ${ils(sv.tchiya)} הם ${esc(sv.tchiyaLabel)} (${ils(sv.tchiya/7)} בחודש). לכן מהסכום הזה לא נכנס כלום לכרית.
         <span class="alloc" aria-hidden="true">${uses.map((u,i)=>`<i style="width:${u[1]/sv.total*100}%;background:var(${cols[i]})"></i>`).join('')}</span></li>
       <li><b>דצמבר עד מרץ:</b> עודף של ${ils(R.earlySur)}. מתוכו ${ils(P.apartment.total)} להוצאות הדירה (${P.apartment.items.filter(x=>x[1]&&x[1]!=='None').map(x=>`${esc(x[0])} ${esc(String(x[1]).replace('.0',''))}`).join(', ')}), ונשארים ${ils(R.earlyLeft)} לכרית.</li>
@@ -3634,8 +3654,7 @@ function cushionCard(nowLine,em,left,leftSum){
       <li><b>הכנסה תחיה בתוכנית:</b> ביולי עד ספטמבר 2027 ("אבטלה") היא משוערת: 75% מהמשכורות נטו של 2026, לפי חוק הביטוח הלאומי (לשונית "משכורות תחיה"). מאוקטובר 2027 זה סכום משוער, אם תחיה תחזור לעבוד, לפי כמה שהיא רוצה להרוויח.</li>
       ${R.emerg?`<li><b>שורת "קופת חירום":</b> ${Object.entries(P.emergency).map(([k,v])=>`${esc(mlab(k))} ${ils(v)}`).join(', ')}.</li>`:''}
       ${leftSum?`<li><b>מה שנשאר במסגרות החודש:</b> ${left.map(x=>`${esc(x[0])} ${ils(x[1])}`).join(', ')}. אם זה יישאר עד סוף החודש, עוד <b>${ils(leftSum)}</b> לכרית.</li>`:''}
-    </ul></details>
-    <div class="src">היעד: 3 חודשי הוצאות לפי לשונית 2027, ${ils(R.annual)} ב־${R.ms.length} חודשים (כ־${ils(Math.round(R.annual/R.ms.length))} בחודש), כולל גוגל, טלפון, נטפליקס וצאט. שורת הסה"כ בגיליון לא סופרת אותן (חוץ מיוני), ולכן העודף כאן נמוך מעט מהתזרים שבגיליון.</div>
+    </ul><div class="src">היעד: 3 חודשי הוצאות לפי לשונית 2027, ${ils(R.annual)} ב־${R.ms.length} חודשים (כ־${ils(Math.round(R.annual/R.ms.length))} בחודש), כולל גוגל, טלפון, נטפליקס וצאט. שורת הסה"כ בגיליון לא סופרת אותן (חוץ מיוני), ולכן העודף כאן נמוך מעט מהתזרים שבגיליון.</div></details>
   </div></article>`;
 }
 function monthsBetween(k,y,m){const [a,b]=k.split('-').map(Number);return Math.max(0,(y-a)*12+(m-b))}
@@ -3662,26 +3681,22 @@ function renderGoals(){
     <div class="gh"><span class="tag">2 · הון עצמי</span><span class="tgt">בית למגורים או להשקעה</span></div>
     <h3>כמה יכול להצטבר עד ${G.equity.hishtalmutYear}</h3>
     <div class="now num">עד מרץ ${G.equity.hishtalmutYear} (מועד הנזילות של ההשתלמות), בלי תשואה: קופת גמל <b>${ils(gemelAt)}</b> וקרן השתלמות <b>${ils(hishAt)}</b>. ביחד <b>${ils(gemelAt+hishAt)}</b>, ועם ההלוואה <b>${ils(gemelAt+hishAt+G.equity.loan)}</b>.</div>
-    ${goalLevers(2)}
-    <details class="more"><summary>עוד פרטים</summary><ul class="num">
+    <details class="more"><summary>עוד פרטים</summary>${goalLevers(2)}<ul class="num">
       <li><b>ההלוואה מארגון נכי צה"ל:</b> ${ils(G.equity.loan)} בלי ריבית, וההחזר יורד מהקצבה (${ils(G.equity.loanRepay)} בחודש). כלומר ${Math.round(G.equity.loan/G.equity.loanRepay)} חודשים (כ־${Math.floor(G.equity.loan/G.equity.loanRepay/12)} שנים ו־${Math.round(G.equity.loan/G.equity.loanRepay%12)} חודשים). בתקופה הזו ההפקדה החודשית לקופת הגמל מהקצבה נעצרת. כדאי לקחת אותה רק ביום הקנייה, כדי שהגמל ימשיך לצבור עד אז.</li>
       ${inv?`<li><b>שורת "השקעות":</b> החודש ${ils(inv.a)}${inv.star?' (*)':''}. אם היא נמשכת עד ${G.equity.hishtalmutYear}, זה עוד כ־${ils(toJan*inv.a)}.</li>`:''}
       ${big?`<li><b>"הוצאות גדולות":</b> החודש ${ils(big.a)}. אם חלק מזה לא מנוצל, הוא יכול לעבור להון העצמי.</li>`:''}
       <li><b>מגורים או השקעה:</b> מאפריל 2027 השכירות ${ils(G.y2027.rentFromApr)} בחודש (${ils(G.y2027.rentFromApr*12)} בשנה). בית למגורים מחליף את השכירות הזו. בית להשקעה מכניס שכירות, אבל אתם ממשיכים לשלם את שלכם. ההחלטה שלכם. כדאי לבדוק אותה מול יועץ משכנתאות עם המספרים האלה.</li>
-    </ul></details>
-    <div class="src">${gm?`קופת גמל רשומה החודש ${ils(gm.a)}${gm.star?'*':''}. `:''}יתרות הגמל וההשתלמות לפי מסך החיסכון (מסמך החסכונות), כולל ההפקדות שנרשמו מאז הדוח ומה שבתהליך הפקדה. ההלוואה לפי מה שסיפרתם. החישוב לא כולל תשואה.</div>
+    </ul><div class="src">${gm?`קופת גמל רשומה החודש ${ils(gm.a)}${gm.star?'*':''}. `:''}יתרות הגמל וההשתלמות לפי מסך החיסכון (מסמך החסכונות), כולל ההפקדות שנרשמו מאז הדוח ומה שבתהליך הפקדה. ההלוואה לפי מה שסיפרתם. החישוב לא כולל תשואה.</div></details>
   </div></article>
   <article class="ins goalc goal"><div class="body">
     <div class="gh"><span class="tag">3 · לילדה</span><span class="tgt num">${ils(G.girl.tradeMonthly+G.girl.parent)} בחודש מכם</span></div>
     <h3>תיק מסחר וחיסכון לכל ילד</h3>
-    ${goalLevers(3)}
     <div class="now num">התוכנית שלכם: הפקדה ראשונה של <b>${G.girl.tradeStart===null?'(הסכום ייקבע בתיק של הבת)':ils(G.girl.tradeStart)}</b> לתיק מסחר, ואחר כך <b>${ils(G.girl.tradeMonthly)}</b> בחודש. בנוסף, בחיסכון לכל ילד המדינה מפקידה ${ils(G.girl.state)} בחודש, ואתם מוסיפים עוד ${ils(G.girl.parent)} שיורדים מקצבת הילדים: ${ils(G.girl.state+G.girl.parent)} בחודש למסלול בסיכון גבוה.</div>
-    <details class="more"><summary>עוד פרטים</summary><ul class="num">
+    <details class="more"><summary>עוד פרטים</summary>${goalLevers(3)}<ul class="num">
       <li><b>ההפקדה הראשונה${G.girl.tradeStart===null?'':` (${ils(G.girl.tradeStart)})`}:</b> מאוגוסט עד דצמבר 2026 שורת "השקעות" (1,000 ₪ בחודש) נחסכת להפקדה הזו, כרגע בתיק המסחר שלכם.${(()=>{const ks=Object.keys(S.months).filter(x=>x>=G.girl.firstFrom[0]&&x<=G.girl.firstFrom[1]).sort();const got=ks.map(x=>{const r=(S.months[x].rows||[]).find(y=>y.name==='השקעות');return r&&has(r.amount)&&!r.star?Number(r.amount):0});const sum=got.reduce((a,b)=>a+b,0);return ks.length?` לפי טבלת החודש: ${ks.map((x,n)=>`${esc(monthLabel(x))} ${ils(got[n])}`).join(', ')}, ביחד ${ils(sum)}${G.girl.tradeStart===null?'':sum>=G.girl.tradeStart?', כלומר ההפקדה מכוסה':`, חסרים ${ils(G.girl.tradeStart-sum)}`}.`:''})()}</li>
       <li><b>ה־500 בחודש:</b> ${flow>0?(flow>=G.girl.tradeMonthly?`העודף של ${monthLabel(k)} מכסה אותם.`:`העודף של ${monthLabel(k)} (${ils(flow)}) מכסה רק חלק.`):'בחודש בלי עודף, אפשר לקחת אותם מהחיסכון בקיצוץ המנויים (155 ₪ בחודש) ומהמסגרת שנשארה בקניות.'}</li>
       <li><b>הפקדה אוטומטית:</b> הוראת קבע ביום שאחרי המשכורת, כדי שה־500 ייצאו לפני שהחודש מתחיל.</li>
-    </ul></details>
-    <div class="src">סכומי חיסכון לכל ילד נכונים ל־1.1.2026, לפי ביטוח לאומי ומקורות נוספים. כדאי לוודא באתר ביטוח לאומי.</div>
+    </ul><div class="src">סכומי חיסכון לכל ילד נכונים ל־1.1.2026, לפי ביטוח לאומי ומקורות נוספים. כדאי לוודא באתר ביטוח לאומי.</div></details>
   </div></article>`;
 }
 /* ---------- insights: charts and cards computed from the data ---------- */
@@ -3740,7 +3755,9 @@ function aiInsights(){
     ${ev(c)}
     <div class="aifb" role="group" aria-label="משוב על התובנה"><button class="bare aiask" data-insask="${esc(c.id)}">לשאול את אריק</button><button class="bare" data-insfb="${esc(c.id)}|up" aria-pressed="${fb[c.id]==='up'}">מועיל</button><button class="bare" data-insfb="${esc(c.id)}|down" aria-pressed="${fb[c.id]==='down'}">לא רלוונטי</button></div></article>`;
   const head=`<h2 class="sec">מה Claude מצא</h2><div class="small muted">${run?`עודכן ${relTime(run.at)}${run.through?` · לפי פירוט האשראי עד ${dmIso(run.through)}`:''}`:'עוד לא רץ. התובנות נכתבות כל יום ראשון ואחרי כל פירוט אשראי חדש.'}</div>`;
-  box.innerHTML=head+(cards.length?`<div class="aicards">${cards.map(card).join('')}</div>`:'')+matchCard()+catsChart()+merchantsChart()+paceChart();
+  const wrap=l=>l.length?`<div class="aicards">${l.map(card).join('')}</div>`:'';
+  box.innerHTML=head+wrap(cards.slice(0,3));
+  $('aiMore').innerHTML=(cards.length>3?`<h2 class="sec">עוד תובנות</h2>${wrap(cards.slice(3))}`:'')+matchCard()+catsChart()+merchantsChart()+paceChart();
 }
 // the card against the month's lists (data/creditmatch.json)
 function matchCard(){
@@ -3905,7 +3922,8 @@ function incomeSheet(){
     const n=calc(S.month);if(n&&n.flow>0&&!(was>0))cheer(`החודש בפלוס: ${fmt(n.flow)} ₪`)};
 }
 /* ---------- events ---------- */
-const TABS=['today','home','cal','shop','sav','ins'];
+const TABS=['today','home','cal','shop','sav','ins','set'];
+document.addEventListener('click',e=>{if(e.target.closest('[data-goset]'))showTab('set')});
 function showTab(t,dx){
   S.tab=t;
   const navT=NAV_OF[t]||t;document.querySelectorAll('nav.tabs [data-tab]').forEach(x=>x.dataset.tab===navT?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -4275,7 +4293,11 @@ function closeCalAdd(){$('calSheet').hidden=true;$('calBg').hidden=true;S.calMov
 $('calBg').onclick=closeCalAdd;$('calShClose').onclick=closeCalAdd;
 /* now: a timed event that is going on (start ≤ now < end) gets a soft pulse and "עכשיו"; one starting within the hour, "בעוד X דק'" */
 const evNow=e=>!e.allDay&&e.s<=Date.now()&&Date.now()<e.e;
-const evDelBtn=(e,cls)=>`<button class="bare evdel${cls||''}${S.evArm===e.id?' arm':''}" data-evdel="${esc(e.id)}" data-calw="${e.who}" aria-label="${S.evArm===e.id?'אישור מחיקה':'מחיקת'}: ${esc(e.title)}">${S.evArm===e.id?'למחוק?':I.trash}</button>`;
+// one of a series: the calendar gives every date the same id, so a change could land on another date
+function evRepeats(e){if(e.pending)return false;const ev=(S.calendar&&S.calendar.events)||[];
+  return ev.filter(x=>x.id===e.id).length>1}
+const REPEAT_NOTE='אירוע חוזר. כדי שלא ישתנה תאריך אחר, מעבירים ומוחקים אותו ביומן גוגל.';
+const evDelBtn=(e,cls)=>evRepeats(e)?'':`<button class="bare evdel${cls||''}${S.evArm===e.id?' arm':''}" data-evdel="${esc(e.id)}" data-calw="${e.who}" aria-label="${S.evArm===e.id?'אישור מחיקה':'מחיקת'}: ${esc(e.title)}">${S.evArm===e.id?'למחוק?':I.trash}</button>`;
 const evRowCal=(e,i)=>`<div class="aiw${evNow(e)?' now':''}"><button class="bare aitem${e.pending?' pending':''}${evNow(e)?' now':''}" style="--c:var(${WHO[e.who].c});--i:${i}" data-calev="${esc(e.id)}"><span class="eic" aria-hidden="true">${evIcon(evKind(e))}</span><span class="col"><b>${esc(e.title)}${evNowTag(e)}</b><small>${WHO[e.who].n}${e.allDay?'':' · '+rng(e.s,e.e)}${e.place?' · '+esc(e.place):''}${e.pending?' · ממתין לסנכרון':''}</small></span><span class="dot${e.pending?' hollow':''}" aria-hidden="true"></span><span class="t num">${e.allDay?'כל היום':hm(e.s)}</span></button>${evDelBtn(e)}</div>`;
 // timed events of two or more people at the same start become one item {pair:[...]}; the rest stay as they are
 function pairUp(items){
@@ -4319,7 +4341,7 @@ function openCalEvent(e){
     <div class="row"><span class="muted">מתי</span><b class="num">${when}</b></div>
     <div class="row"><span class="muted">ביומן</span><b>${e.who==='shared'?'המשותף':'של '+WHO[e.who].n}</b></div>
     ${e.place?`<div class="row"><span class="muted">איפה</span><b>${esc(e.place)}</b></div>`:''}
-    ${e.pending?'<p class="small muted">נשלח ליומן. יופיע שם אחרי הסנכרון הבא (עד 10 דקות).</p>':`<div class="evacts"><button class="bare btn2" data-calmove="${esc(e.id)}">העברה ליום אחר</button><button class="bare btn2 danger" data-caldel="${esc(e.id)}" data-calw="${e.who}">מחיקה</button></div>`}</div>`);
+    ${e.pending?'<p class="small muted">נשלח ליומן. יופיע שם אחרי הסנכרון הבא (עד 10 דקות).</p>':evRepeats(e)?`<p class="small muted">${REPEAT_NOTE}</p>`:`<div class="evacts"><button class="bare btn2" data-calmove="${esc(e.id)}">העברה ליום אחר</button><button class="bare btn2 danger" data-caldel="${esc(e.id)}" data-calw="${e.who}">מחיקה</button></div>`}</div>`);
 }
 /* ---------- an event from a photo of an invitation: the text is read on the phone (Tesseract, Hebrew and English) ---------- */
 const HMONTHS={'ינואר':1,'פברואר':2,'מרץ':3,'מרס':3,'אפריל':4,'מאי':5,'יוני':6,'יולי':7,'אוגוסט':8,'ספטמבר':9,'אוקטובר':10,'נובמבר':11,'דצמבר':12};
@@ -4430,7 +4452,7 @@ function agentSignals(now){
   S.prefs.filter(p=>p.kind==='sugg'&&p.state==='dismissed'&&(p.at||0)>cutoff).forEach(p=>dismissedByType[p.type]=(dismissedByType[p.type]||0)+1);
   return {now,
     freeEvenings:S.calendar?days.flatMap(d=>freeTogether(evs,d).map(([s,e])=>({s,e}))):[],
-    patternsDue:((S.calendar&&S.calendar.patterns)||[]).filter(p=>new Date(p.next+'T00:00')<=soon&&!evs.some(e=>e.s>=t0&&nt(e.title)===nt(p.title))),
+    patternsDue:((S.calendar&&S.calendar.patterns)||[]).filter(p=>!/ללידה|הריון|היריון/.test(p.title)&&new Date(p.next+'T00:00')<=soon&&!evs.some(e=>e.s>=t0&&nt(e.title)===nt(p.title))),
     busyDays:S.calendar?days.map(d=>({day:dkey(d),count:onDay(evs,d).filter(e=>!e.allDay).length})):[],
     grocery:{open:openGrocery().length,compare:S.pricecheck.find(x=>x.id==='grocery-compare')||null},
     money:c?{month:k,isCurrent:true,hasIncome:c.income!==null,over,
@@ -4575,7 +4597,7 @@ function renderToday(){
   $('tdGreet').textContent=(h>=5&&h<12?'בוקר טוב':h>=12&&h<17?'צהריים טובים':'ערב טוב')+(me?`, ${me}`:'');
   $('tdDate').textContent=now.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   // the suggestion (at most one big, one small)
-  const sg=suggestions();
+  const sg=suggestions(1);
   const undo=S.sgUndo?`<div class="sgundo" role="status"><span>${esc(S.sgUndo.text)}</span><button class="bare link" data-sgundo>ביטול</button></div>`:'';
   $('tdSugg').innerHTML=undo+(sg.length?sg.map(mhCard).join(''):(undo?'':`<div class="card mhcard calm"><b class="mht">אין כרגע מה לקדם</b><span class="mhmeta"><span>כשיהיה משהו שכדאי לטפל בו, הוא יופיע כאן.</span></span></div>`));
   // events: today (and tomorrow morning) or the week, at most three; a suggested event shows dashed
@@ -4590,7 +4612,7 @@ function renderToday(){
     (evs.length||dp?evs.map(evRow).join('')+(dp?`<button class="bare tdev draft" style="--c:var(${WHO[dp.who].c})" data-sgdo="${esc(draft.id)}"><span class="t num">${dp.allDay?'כל היום':hm(dp.s)}</span><span class="col"><b>${esc(dp.title)}</b><small>טרם נקבע · הצעה</small></span></button>`:''):`<div class="emptyline">${S.tdRange==='week'?'אין אירועים השבוע.':'אין עוד אירועים היום.'}</div>`)+
     `<button class="bare tdmore" data-tdcal="${dkey(now)}">ללו"ז המלא</button>`;
   // tasks: the three that matter most
-  const ts=openTasks().slice(0,3);
+  const ts=openTasks().slice(0,3);$('tdTaskWrap').hidden=!ts.length;
   $('tdTasks').innerHTML=ts.length?ts.map(t=>`<div class="tdtask"><button class="bare tdck" data-tddone="${esc(t.id)}" aria-label="סימון בוצע: ${esc(t.title)}">${I.check}</button>
       <button class="bare col" data-tdtask="${esc(t.id)}"><b>${esc(t.title)}</b><small>${[TD_OWN[t.owner]||'משותף',TD_STATUS[t.status]||'חדש',t.dueDate?'עד '+esc(t.dueDate.slice(8,10)+'/'+t.dueDate.slice(5,7)):'',t.estimatedMinutes?t.estimatedMinutes+' דק׳':'',(taskSync(t)||{}).text||''].filter(Boolean).join(' · ')}</small></button></div>`).join('')+
       (openTasks().length>3?`<div class="small muted tdmore">ועוד ${openTasks().length-3} משימות פתוחות</div>`:'')
@@ -4868,8 +4890,9 @@ function arikMore(intent,rest){
 function arikEvent(intent,rest){
   const now=Date.now(),evs=calEvents().filter(e=>!e.pending),hits=ARIK.findEvent(rest,evs,now);
   if(!hits.length)return {text:'לא מצאתי אירוע כזה בשבועות הקרובים. אפשר לכתוב חלק מהשם שלו.',acts:[]};
+  if(evRepeats(hits[0]))return {text:`"${hits[0].title}": ${REPEAT_NOTE}`,acts:[]};
   const e=hits[0],more=hits.length>1;
-  if(intent==='cancel_event')return {text:`לבטל את "${e.title}" ב${dmShort(e.s)}${e.allDay?'':' '+hm(e.s)}?${more?` (מצאתי עוד ${hits.length-1} דומים)`:''}`,acts:hits.slice(0,3).map(x=>({label:`לבטל: ${x.title} ${dmShort(x.s)}`.slice(0,44),run:async()=>{
+  if(intent==='cancel_event')return {text:`לבטל את "${e.title}" ב${dmShort(e.s)}${e.allDay?'':' '+hm(e.s)}?${more?` (מצאתי עוד ${hits.length-1} דומים)`:''}`,acts:hits.filter(x=>!evRepeats(x)).slice(0,3).map(x=>({label:`לבטל: ${x.title} ${dmShort(x.s)}`.slice(0,44),run:async()=>{
     if(await store.add('calreq',{op:'delete',target:x.who||'shared',eventId:x.id,title:x.title,status:'pending',createdAt:Date.now()})){await arikSave([{kind:'msg',role:'arik',text:`"${x.title}" יימחק מהיומן בסנכרון הבא.`}]);arikDraw();renderCal()}}}))};
   // the new time: what comes after "ל" / "ליום" ("למחר ב-10", "ליום חמישי ב-18:00")
   const tail=(rest.match(/\s(ל(?:מחר|מחרתיים|יום|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|שעה|-?\d).*)$/)||[])[1];
