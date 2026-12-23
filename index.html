@@ -717,7 +717,7 @@ body.noscroll{overflow:hidden}
 .sgwhy{align-self:flex-start;font-size:var(--fs-s);min-height:32px}
 .sgwhybox{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-s);padding:10px 12px;border-radius:var(--r-input);background:var(--surface)}
 .sgparts{display:flex;flex-wrap:wrap;gap:6px}.sgparts i{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--surface-2);font-size:var(--fs-xs)}
-.mhhead{align-items:center}.mhset{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-2)}.mhset svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.mhhead{align-items:flex-start}.mhhead .col{gap:6px}.dayline{margin:0;padding-inline-start:10px;border-inline-start:2px solid var(--yel);font-size:var(--fs-m);line-height:1.5;color:var(--ink-2)}.mhhead .mhset{flex:none}.mhset{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-2)}.mhset svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
 .mhone{display:flex;align-items:center;gap:8px}.mhone .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mhone .col b{font-size:var(--fs-m);line-height:1.35}.mhone .col small{font-size:var(--fs-xs);color:var(--ink-2)}.mhone .btn{flex:none;min-height:42px;padding:0 12px;font-size:var(--fs-s);max-width:44%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mhgreet{font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-b)}.mhill{width:150px;height:auto;max-height:96px;object-fit:contain;flex:none}
@@ -1208,7 +1208,7 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
   <!-- MONTH -->
   <!-- TODAY: "היום שלנו" -->
   <section class="tab" id="t-today" hidden>
-    <div class="phead mhhead"><h1 class="ptitle" id="tdGreet"></h1><button class="bare mhset" data-goset aria-label="הגדרות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+    <div class="phead mhhead"><div class="col"><h1 class="ptitle" id="tdGreet"></h1><p class="dayline" id="tdLine"></p></div><button class="bare mhset" data-goset aria-label="הגדרות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
     <form class="cmdbar mhcmd" id="cmdForm" autocomplete="off"><button class="bare mhgo" id="cmdGo" aria-label="המשך"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <input id="cmdText" enterkeyhint="send" placeholder="מה צריך?" aria-label="מה צריך לעשות"><button type="button" class="bare mharik" data-arikopen aria-label="שיחה עם אריק"><span class="arikav" aria-hidden="true">א</span></button><button type="button" class="bare cmdmic" id="cmdMic" aria-label="אמירה בקול" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></form>
     <div id="cmdUndo"></div>
@@ -4511,10 +4511,102 @@ document.addEventListener('click',e=>{
   const mu=e.target.closest('[data-sgmute]');if(mu){S.sgMenu=null;const ty=mu.dataset.sgmute;store.put('prefs','mute:'+ty,{kind:'mute',type:ty,at:Date.now(),by:S.uid||null}).then(ok=>{if(ok){renderToday();toast('לא נציע יותר דברים כאלה. אפשר להחזיר ב"מה האפליקציה למדה עלינו"')}});return}
   if(S.sgMenu&&!e.target.closest('.mhmenu')){S.sgMenu=null;renderToday()}
 });
+// the sentence of the day: written for this app, the same for both of you, a new one at midnight, back to the first after the last
+const DAY_LINES=[
+  "מי שמחכה לרגע המושלם מפספס את הרגע שיש.",
+  "התמדה קטנה מנצחת התלהבות גדולה.",
+  "לא כל מה שדחוף הוא חשוב, ולא כל מה שחשוב צועק.",
+  "בית נבנה ממילים טובות שנאמרות ביום רגיל.",
+  "מה שלא מודדים קשה לשפר. מה שלא מעריכים קל לאבד.",
+  "צעד קטן היום שווה יותר מתוכנית גדולה למחר.",
+  "כסף שנחסך בשקט קונה שקט.",
+  "לפעמים לנצח בוויכוח זה להפסיד את הערב.",
+  "מי שיודע לנוח יודע גם להגיע רחוק.",
+  "הרגלים הם ההחלטות שכבר לא צריך להחליט.",
+  "אפשר להתחיל מחדש גם באמצע היום.",
+  "מה שאתם סובלים היום בשתיקה, תצטרכו לתקן מחר ברעש.",
+  "אל תשוו את ההתחלה שלכם לאמצע של מישהו אחר.",
+  "הקשבה היא הדרך השקטה להגיד: אכפת לי.",
+  "לא צריך לראות את כל הדרך, רק את הצעד הבא.",
+  "הזמן לא נמצא, הוא נקבע.",
+  "מי שמודה בטעות מוקדם משלם עליה פחות.",
+  "עושר הוא גם לדעת מה כבר מספיק.",
+  "הדברים הכי יקרים בבית לא נקנו בכסף.",
+  "משמעת היא לזכור מה באמת רוצים.",
+  "אדיבות לא עולה כלום, והיעדרה עולה ביוקר.",
+  "כל \"לא\" ברור מפנה מקום ל\"כן\" אמיתי.",
+  "עץ לא גדל מהר יותר כשמושכים אותו.",
+  "אם זה לא יהיה חשוב בעוד שנה, אל תתנו לזה את כל היום.",
+  "שותפות היא לא חצי חצי. היא כל אחד מה שהוא יכול היום.",
+  "פחד הוא לפעמים רק סימן שזה חשוב.",
+  "מה שחוזרים עליו כל יום הופך למי שאנחנו.",
+  "קל לקנות חפץ. קשה לקנות בחזרה את הזמן שעבדתם בשבילו.",
+  "ילדים לא זוכרים בית מסודר, הם זוכרים בית חם.",
+  "תודה קטנה בזמן שווה יותר ממתנה גדולה באיחור.",
+  "מי שמנסה להספיק הכול לא נמצא בשום מקום.",
+  "הדרך הקצרה ביותר היא זו שלא צריך לחזור ממנה.",
+  "כישלון הוא שיעור. ויתור הוא יציאה מהכיתה.",
+  "אל תבטיחו כשאתם שמחים ואל תחליטו כשאתם כועסים.",
+  "מה שמטפלים בו כשהוא קטן לא חוזר כשהוא גדול.",
+  "ביטחון לא אומר שאין ספק. הוא אומר שמתקדמים איתו.",
+  "אהבה נמדדת בפרטים הקטנים, לא בהצהרות.",
+  "מי שחי רק בשביל סוף השבוע מוותר על חמישה ימים.",
+  "סדר בחוץ עוזר לשקט בפנים.",
+  "חוזק הוא גם לבקש עזרה.",
+  "אל תקנו כדי להרשים אנשים שלא יבואו לעזור לכם לעבור דירה.",
+  "תוכנית שנכתבה כבר עברה חצי מהדרך.",
+  "סבלנות היא לא לחכות, היא להמשיך בינתיים.",
+  "אי אפשר לשנות אתמול, אבל אפשר להפסיק לחיות בו.",
+  "מי ששומר על המילה שלו לא צריך להרים את הקול.",
+  "רוב הדאגות גדולות יותר בלילה. חכו לבוקר.",
+  "תשקיעו במה שלא מתיישן: ידע, בריאות ואנשים.",
+  "להיות עסוקים זה קל. להיות נוכחים זו בחירה.",
+  "הצלחה בלי מישהו לחלוק איתו היא רק מספר.",
+  "כל מומחה היה פעם מישהו שלא ויתר.",
+  "התנצלות אמיתית לא מכילה את המילה \"אבל\".",
+  "לפעמים ההתקדמות היא פשוט לא לחזור אחורה.",
+  "בקרו את המעשה, לא את האדם.",
+  "ביטחון כלכלי נבנה מהרבה החלטות משעממות.",
+  "מי שמשקה רק ביום חם לא מגדל גינה.",
+  "אל תתנו ליום רע לשכנע אתכם שאלה חיים רעים.",
+  "מה שאומרים על עצמנו בשקט חזק יותר ממה שאומרים עלינו בקול.",
+  "זמן עם המשפחה הוא לא הפסקה מהחיים. אלה החיים.",
+  "לא צריך להיות הכי טובים, צריך להיות טובים יותר מאתמול.",
+  "דלת סגורה חוסכת לפעמים דרך ארוכה.",
+  "נדיבות היא לתת בלי לרשום.",
+  "מי שקם לאט אחרי נפילה עדיין קם.",
+  "להבין לפני שעונים. זה חוסך חצי מהמריבות.",
+  "הדבר שאתם דוחים הוא בדרך כלל הדבר שישחרר אתכם.",
+  "אי אפשר למזוג מכוס ריקה. תתמלאו קודם.",
+  "שגרה טובה היא מתנה שנותנים לעצמכם של מחר.",
+  "הכרת תודה הופכת את מה שיש למספיק.",
+  "תבחרו את המילים כאילו מישהו יזכור אותן, כי הוא יזכור.",
+  "פשטות היא לוותר על מה שלא באמת חסר.",
+  "גם נהר חוצב בסלע, כי הוא לא מפסיק.",
+  "מי שרוצה מוצא דרך קטנה. מי שלא, מוצא סיבה טובה.",
+  "אל תמדדו יום לפי מה שנשאר, אלא לפי מה שזז.",
+  "אמון נבנה בטיפות ונשפך בדלי.",
+  "לסלוח זה לא לשכוח. זה להפסיק לשלם.",
+  "מה שקל עכשיו עלול להיות קשה אחר כך, ולהפך.",
+  "כדאי לעצור לפני שהגוף עוצר אתכם.",
+  "אומץ הוא לפעמים רק שיחה אחת שדחיתם.",
+  "בית שקט מתחיל באחד שבוחר לא להחזיר.",
+  "חלום בלי תאריך נשאר משאלה.",
+  "אתם לא מאחרים. אתם בקצב שלכם.",
+  "שינוי מרגיש קשה בהתחלה ומובן מאליו בסוף.",
+  "לא כל קרב ראוי לאנרגיה שלכם.",
+  "חסכון הוא לא לוותר. הוא לבחור מתי.",
+  "תנו לילדים דוגמה. עצות הם יקבלו מכולם.",
+  "מה שמאיר אתכם לא מחשיך אף אחד אחר.",
+  "גם יום רגיל הוא יום שמישהו מתגעגע אליו.",
+  "תסיימו דבר אחד. זה ירגיש טוב יותר מלהתחיל חמישה."
+];
+const dayLine=d=>DAY_LINES[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%DAY_LINES.length];
 function renderToday(){
   arikBadge();
   if(!$('t-today'))return;
   const now=new Date(),h=now.getHours(),me=(S.people||{})[S.uid];
+  $('tdLine').textContent=dayLine(now);
   $('tdGreet').textContent=(h>=5&&h<12?'בוקר טוב':h>=12&&h<17?'צהריים טובים':'ערב טוב')+(me?`, ${me}`:'');
   // the suggestion (at most one big, one small)
   // events: what is left of today, at most three. The color line says whose it is
