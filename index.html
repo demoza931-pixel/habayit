@@ -2854,22 +2854,16 @@ function renderHome(){
   const f=c.flow,neg=f!==null&&f<0;
   const segColor={'קבועות':'--seg-fixed','חסכונות':'--seg-save','משתנות':'--seg-var'};
   const bar=c.income>0&&f>=0?`<div class="segbar" aria-hidden="true">${GROUPS.map(g=>`<span style="width:${sub[g].total/c.income*100}%;background:var(${segColor[g]})"></span>`).join('')}<span style="width:${f/c.income*100}%;background:var(--seg-flow)"></span></div>`:'';
-  const spentPct=c.income>0?Math.round(c.total/c.income*100):null;
-  const ring=spentPct===null?'':`<span class="ringwrap" aria-label="יצאו ${spentPct}% מההכנסה"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg${spentPct>100?' over':''}" cx="18" cy="18" r="15.9" style="--to:${Math.max(0,100-Math.min(100,spentPct))}"/></svg><span class="rv num"><b>${spentPct}%</b><small>יצאו</small></span></span>`;
-  const now=new Date(),isCur=S.month===monthKey(now);
-  const daysLeft=isCur?new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1:0;
-  const days=isCur&&f!==null?`<div class="daysleft num">${I.clock}<span>עוד ${daysLeft} ימים בחודש</span></div>`:'';
   const cr=has(c.m.credit)?Number(c.m.credit):null,pcm=S.months[shiftMonth(S.month,-1)];
   const crSeries=Object.keys(S.months).filter(k=>k<=S.month).sort().slice(-6).map(k=>S.months[k].credit).filter(has).map(Number);
   $('hCredit').innerHTML=cr===null?'':`<section class="card credit"><span class="ric" aria-hidden="true" style="background:var(--other-soft);color:var(--other)">${riSvg('אשראי')}</span>
     <span class="col"><b>אשראי החודש</b><small>לפי שורת "אשראי" בגיליון${trendChip(cr,pcm&&has(pcm.credit)?Number(pcm.credit):null,false)}</small></span>
     <span class="sumcol"><span class="sum num" ${cnt('credit',cr)}>${ils(cr)}</span>${spark(crSeries)}</span></section>`;
   $('hero').innerHTML=`<button class="bare hero" id="heroBtn" aria-label="תזרים החודש, לחיצה לעריכת הכנסה">
-    <div class="hd"><b>תזרים החודש</b><span class="edit">עריכת הכנסה${I.pencil}</span></div>
+    <div class="hd"><b>תזרים החודש</b><span class="edit" aria-hidden="true">${I.pencil}</span></div>
     <div class="big">${f===null?`<span class="flow muted">—</span><span class="muted" style="font-size:var(--fs-s)">אין הכנסה רשומה. לחצו כאן להוספה</span>`:
-      `<span class="flow num" style="color:var(${neg?'--neg':'--pos'})" ${cnt('flow',f,'signed')}>${signed(f)}</span><span class="pill-state" style="color:var(${neg?'--neg':'--pos'});background:var(${neg?'--neg-soft':'--accent-soft'})">${neg?I.down+'במינוס':'בפלוס'}</span>`}</div>
-    ${days||ring?`<div class="hmeta">${days||'<span></span>'}${ring}</div>`:''}${bar}
-    <div class="segs num"><div><span class="k">הכנסה</span><span class="v">${c.income===null?'—':ils(c.income)}</span></div>${GROUPS.map(g=>`<div><span class="k"><i style="background:var(${segColor[g]})"></i>${esc(g==='משתנות'?'החודש':g)}</span><span class="v">${ils(sub[g].total)}</span></div>`).join('')}</div>
+      `<span class="flow num" style="color:var(${neg?'--neg':'--pos'})" ${cnt('flow',f,'signed')}>${signed(f)}</span>${neg?`<span class="pill-state" style="color:var(--neg);background:var(--neg-soft)">${I.down}במינוס</span>`:''}`}</div>
+    ${bar}
   </button>`;
   $('heroBtn').onclick=incomeSheet;
   $('hGroups').innerHTML=groups.map(g=>{const s=sub[g],items=idx.filter(([r])=>(GROUPS.includes(r.group)?r.group:'')===g);
