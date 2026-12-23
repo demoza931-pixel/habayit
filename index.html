@@ -135,8 +135,7 @@ h2.sec{margin:4px 0 0;font:600 var(--fs-l) var(--font-display)}
 .cat-head{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px}
 .cat-head .nmcol{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .cat-head .nm{font-weight:600;font-size:var(--fs-m)}
-.cat-head .cnt{font-weight:400;font-size:var(--fs-s);color:var(--ink-2)}
-.cat-head .oth{font-weight:600;font-size:var(--fs-xs);color:var(--other)}
+#t-home{padding-bottom:56px}.cat-head .cnt,.credit .cnt{display:flex;font-size:var(--fs-s);color:var(--ink-2)}.cat-head .cnt:empty,.credit .cnt:empty{display:none}.cat-head .cnt .trend,.credit .cnt .trend{margin-inline-start:0}
 .cat-head .sum{font-weight:600;font-size:var(--fs-m);white-space:nowrap}
 .cat-head .chev{width:24px;height:24px;display:grid;place-items:center;color:var(--ink-2)}
 .cat-head[aria-expanded="true"] .chev{color:var(--accent)}
@@ -1247,7 +1246,6 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
       <div class="t1"><span>סה"כ הוצאות</span><span class="num" id="hTotal"></span></div>
       <div class="t2" id="hStarTotal"></div>
     </div>
-    <button class="btn ghost block" id="addRow">הוספת שורה</button>
   </section>
 
   <!-- SCHEDULE -->
@@ -2857,7 +2855,7 @@ function renderHome(){
   const cr=has(c.m.credit)?Number(c.m.credit):null,pcm=S.months[shiftMonth(S.month,-1)];
   const crSeries=Object.keys(S.months).filter(k=>k<=S.month).sort().slice(-6).map(k=>S.months[k].credit).filter(has).map(Number);
   $('hCredit').innerHTML=cr===null?'':`<section class="card credit"><span class="ric" aria-hidden="true" style="background:var(--other-soft);color:var(--other)">${riSvg('אשראי')}</span>
-    <span class="col"><b>אשראי החודש</b><small>לפי שורת "אשראי" בגיליון${trendChip(cr,pcm&&has(pcm.credit)?Number(pcm.credit):null,false)}</small></span>
+    <span class="col"><b>אשראי החודש</b><span class="cnt num">${trendChip(cr,pcm&&has(pcm.credit)?Number(pcm.credit):null,false)}</span></span>
     <span class="sumcol"><span class="sum num" ${cnt('credit',cr)}>${ils(cr)}</span>${spark(crSeries)}</span></section>`;
   $('hero').innerHTML=`<button class="bare hero" id="heroBtn" aria-label="תזרים החודש, לחיצה לעריכת הכנסה">
     <div class="hd"><b>תזרים החודש</b><span class="edit" aria-hidden="true">${I.pencil}</span></div>
@@ -2869,7 +2867,7 @@ function renderHome(){
   $('hGroups').innerHTML=groups.map(g=>{const s=sub[g],items=idx.filter(([r])=>(GROUPS.includes(r.group)?r.group:'')===g);
     const open=!!S.openGroups[g],other=s.star?`ועוד ${ils(s.star)} בחשבונות אחרים`:'';
     return `<section class="card"><button class="bare cat-head" data-group="${esc(g)}" aria-expanded="${open}">${arc(GROUP_ART[g])}
-      <span class="nmcol"><span class="nm">${esc(GROUP_TITLE[g]||'ללא קטגוריה')}</span><span class="cnt num">${items.length} שורות${trendChip(s.total,groupTotal(shiftMonth(S.month,-1),g),g==='חסכונות')}</span>${other&&!open?`<span class="oth num">${other}</span>`:''}</span>
+      <span class="nmcol"><span class="nm">${esc(GROUP_TITLE[g]||'ללא קטגוריה')}</span><span class="cnt num">${trendChip(s.total,groupTotal(shiftMonth(S.month,-1),g),g==='חסכונות')}</span></span>
       <span class="sumcol"><span class="sum num" ${cnt('g:'+g,s.total)}>${ils(s.total)}</span>${spark(groupSeries(g))}</span><span class="chev" aria-hidden="true">${open?I.chevD:I.chevL}</span></button>
       ${open?`${items.length?items.map(([r,i])=>rowHtml(r,i)).join(''):'<div class="emptyline">אין שורות.</div>'}${g==='משתנות'?cashHtml():''}${other?`<div class="otherstrip num">${I.out}${other}</div>`:''}`:''}</section>`}).join('');
   const ht=$('hTotal');ht.dataset.cnt='total';ht.dataset.v=c.total;ht.dataset.f='ils';ht.innerHTML=ils(c.total);
@@ -3931,7 +3929,7 @@ document.addEventListener('click',e=>{
   const pu=e.target.closest('[data-purchase]');if(pu){const id=pu.dataset.purchase;S.openPurchase[id]=!S.openPurchase[id];renderPast();if(S.openPurchase[id]){const h=document.querySelector(`[data-purchase="${CSS.escape(id)}"]`);if(h&&h.nextElementSibling)popIn(h.nextElementSibling.children)}return}
   const t=e.target.closest('[data-toggle]');if(t){const it=S.grocery.find(g=>g.id===t.dataset.toggle);buzz(8);if(it)store.update('grocery',it.id,{done:!it.done});return}
 });
-$('addRow').onclick=()=>{if(!calc(S.month)){store.setMonth(S.month,{income:null,rows:[]}).then(()=>rowSheet(null));return}rowSheet(null)};
+function addRow(){if(!calc(S.month)){store.setMonth(S.month,{income:null,rows:[]}).then(()=>rowSheet(null));return}rowSheet(null)}
 $('svAdd').onclick=()=>holdingSheet(null);
 function parseQty(t){let m=t.match(/^(\d{1,3})\s+(.+)$/);if(m)return [m[2].trim(),Number(m[1])];m=t.match(/^(.+?)\s*[x×*]\s*(\d{1,3})$/i);if(m)return [m[1].trim(),Number(m[2])];return [t,1]}
 /* ---------- the shopping list: one smart line, history, sections, shopping mode ---------- */
@@ -4024,7 +4022,7 @@ function quickRun(id){
   if(id.startsWith('exp:')){const r=id.slice(4);goTab('home');S.openGroups['משתנות']=true;S.rowOpen[r]=true;renderHome();fillAvatars();
     setTimeout(()=>{const f=document.querySelector(`[data-vadd="${CSS.escape(r)}"]`);if(f){f.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});f.a.focus()}},80);return}
   if(id==='shop'){goTab('shop');setTimeout(()=>$('gName').focus(),60);return}
-  if(id==='row'){goTab('home');$('addRow').click();return}
+  if(id==='row'){goTab('home');addRow();return}
   if(id==='hold'){goTab('sav');holdingSheet(null)}
 }
 function renderQuick(dir){
