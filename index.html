@@ -1221,7 +1221,7 @@ body.locked .wrap,body.locked nav.tabs,body.locked .fab{visibility:hidden}
   </section>
 
   <section class="tab" id="t-home">
-    <div class="phead"><div class="col"><h1 class="ptitle">הכסף שלנו</h1><small class="psub" id="phHome"></small></div></div>
+    <div class="phead"><div class="col"><h1 class="ptitle">הכסף שלנו</h1></div></div>
         <div id="hero"></div>
     <div id="hCredit"></div>
     <div id="hGroups" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -2841,8 +2841,8 @@ function renderHome(){
   $('hCredit').innerHTML=cr===null?'':`<section class="card credit"><span class="ric" aria-hidden="true" style="background:var(--other-soft);color:var(--other)">${riSvg('אשראי')}</span>
     <span class="col"><b>אשראי החודש</b><span class="cnt num">${trendChip(cr,pcm&&has(pcm.credit)?Number(pcm.credit):null,false)}</span></span>
     <span class="sumcol"><span class="sum num" ${cnt('credit',cr)}>${ils(cr)}</span>${spark(crSeries)}</span></section>`;
-  $('hero').innerHTML=`<button class="bare hero" id="heroBtn" aria-label="תזרים החודש, לחיצה לעריכת הכנסה">
-    <div class="hd"><b>תזרים החודש</b><span class="edit" aria-hidden="true">${I.pencil}</span></div>
+  $('hero').innerHTML=`<button class="bare hero" id="heroBtn" aria-label="סכום בסוף החודש, לחיצה לעריכת הכנסה">
+    <div class="hd"><b>סכום בסוף החודש</b><span class="edit" aria-hidden="true">${I.pencil}</span></div>
     <div class="big">${f===null?`<span class="flow muted">—</span><span class="muted" style="font-size:var(--fs-s)">אין הכנסה רשומה. לחצו כאן להוספה</span>`:
       `<span class="flow num" style="color:var(${neg?'--neg':'--pos'})" ${cnt('flow',f,'signed')}>${signed(f)}</span>${neg?`<span class="pill-state" style="color:var(--neg);background:var(--neg-soft)">${I.down}במינוס</span>`:''}`}</div>
     ${bar}
@@ -5191,7 +5191,6 @@ function renderHeads(){
   const tone=n=>n==='יוסף'?'y':n==='תחיה'?'t':'s';
   if($('hWho'))$('hWho').innerHTML=who.map(l=>`<span class="wl ${tone(ppl[l])}" title="${esc(ppl[l])}">${esc(String(ppl[l]||l).slice(0,1))}</span>`).join('');
   const set=(id,t)=>{const el=$(id);if(el)el.textContent=t};
-  set('phHome',`לפי הגיליון · ${monthLabel(S.month)}`);
   const n=openGrocery().length,est=S.gEst;set('phShop',n?`${n} מוצרים${est&&est.sum?` · כ־${fmt(est.sum)} ₪${est.missing?` (${est.missing} בלי מחיר)`:''}`:''}`:'הרשימה ריקה');
   set('phSav','בפועל, הפקדות ותיק מראה');
   const d=new Date((S.calDay||dkey(new Date()))+'T00:00'),w0=startOfWeek(d),w6=new Date(w0);w6.setDate(w6.getDate()+6);
