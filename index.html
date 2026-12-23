@@ -4513,17 +4513,16 @@ function renderToday(){
   const now=new Date(),h=now.getHours(),me=(S.people||{})[S.uid];
   $('tdGreet').textContent=(h>=5&&h<12?'בוקר טוב':h>=12&&h<17?'צהריים טובים':'ערב טוב')+(me?`, ${me}`:'');
   // the suggestion (at most one big, one small)
-  const sg=suggestions(1);
-  const undo=S.sgUndo?`<div class="sgundo" role="status"><span>${esc(S.sgUndo.text)}</span><button class="bare link" data-sgundo>ביטול</button></div>`:'';
-  $('tdSugg').innerHTML=undo+(sg.length?sg.map(mhCard).join(''):'');
-  // events: what is left of today, at most three; a suggested event shows dashed. The color line says whose it is
+  // events: what is left of today, at most three. The color line says whose it is
   const end=new Date(now);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
   const evs=calEvents().filter(e=>e.e>now&&e.s<end).slice(0,3);
-  const draft=sg.find(c=>c.primaryAction.type==='prepare_event');
-  let dp=null;if(draft&&evs.length<3){const p=parseEvent(draft.primaryAction.text);if(p.title&&p.s>=now&&p.s<end)dp={...p,who:draft.primaryAction.target}}
+  // a suggestion that only repeats an event of today's list is left out here (it stays in לו"ז)
+  const sg=suggestions(3).filter(c=>!evs.some(e=>e.title&&c.title==='היום: '+e.title)).slice(0,1);
+  const undo=S.sgUndo?`<div class="sgundo" role="status"><span>${esc(S.sgUndo.text)}</span><button class="bare link" data-sgundo>ביטול</button></div>`:'';
+  $('tdSugg').innerHTML=undo+(sg.length?sg.map(mhCard).join(''):'');
   const evRow=e=>`<button class="bare tdev${e.pending?' pending':''}${evNow(e)?' now':''}" style="--c:var(${WHO[e.who].c})" data-tdcal="${dkey(e.s)}"><span class="t num">${e.allDay?'כל היום':hm(e.s)}</span><span class="col"><b>${esc(e.title)}${evNowTag(e)}</b>${e.pending?'<small>נשלח ליומן</small>':`<span class="sr">${WHO[e.who].n}</span>`}</span></button>`;
   $('tdEvents').innerHTML=!S.calendar?'<div class="emptyline">היומנים עוד לא מחוברים.</div>':
-    (evs.length||dp?evs.map(evRow).join('')+(dp?`<button class="bare tdev draft" style="--c:var(${WHO[dp.who].c})" data-sgdo="${esc(draft.id)}"><span class="t num">${dp.allDay?'כל היום':hm(dp.s)}</span><span class="col"><b>${esc(dp.title)}</b><small>הצעה</small></span></button>`:''):`<div class="emptyline">אין עוד אירועים היום</div>`);
+    (evs.length?evs.map(evRow).join(''):`<div class="emptyline">אין עוד אירועים היום</div>`);
   // tasks: the three that matter most
   const ts=openTasks().slice(0,3);$('tdTaskWrap').hidden=!ts.length;
   $('tdTasks').innerHTML=ts.length?ts.map(t=>`<div class="tdtask"><button class="bare tdck" data-tddone="${esc(t.id)}" aria-label="סימון בוצע: ${esc(t.title)}">${I.check}</button>
